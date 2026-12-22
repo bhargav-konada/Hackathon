@@ -201,9 +201,19 @@ def test_demo_evaluate_assign_and_overview(client: TestClient):
     )
     assert p_req.status_code == 201
 
-    # Check segment loads before evaluation
+    # Check segment loads before evaluation (enriched with human-readable names)
     segs = client.get("/api/v1/demand/by-segment").json()
     assert len(segs["live"]) > 0
+    assert segs["live"][0]["from_name"]
+    assert segs["live"][0]["to_name"]
+    assert segs["live"][0]["route_code"]
+
+    # Check scheduled buses include enriched route/station names and min seats
+    sched = client.get("/api/v1/scheduled-buses").json()
+    assert len(sched) >= 1
+    assert sched[0]["route_code"]
+    assert sched[0]["departure_station_name"]
+    assert "min_available_seats" in sched[0]
 
     # Depot overview shows 3 crowded OD pairs
     ov = client.get("/api/v1/depot/overview").json()

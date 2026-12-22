@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartBus: Demand-Based Bus Requests</title>
+<title>SmartBus: Demand-Based Bus Allocation</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap");
-:root{--blue:#0b2a5b;--teal:#0f9d94;--orange:#f28c28;--bg:#eef4f8;--ink:#14233b}
+:root{--blue:#0b2a5b;--teal:#0f9d94;--orange:#f28c28;--bg:#eef4f8;--ink:#14233b;--muted:#52657d;--line:#dbe6f0;--danger:#b91c1c;--ok:#08645e}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{font-family:Outfit,"Segoe UI",system-ui,sans-serif;background:linear-gradient(180deg,#dcebf7,#f4f8fb 420px) fixed;color:var(--ink)}
@@ -18,55 +18,77 @@ body{font-family:Outfit,"Segoe UI",system-ui,sans-serif;background:linear-gradie
 .pitch h2{color:#fff;font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;font-weight:800;margin-bottom:10px}
 .pitch p{opacity:.9;font-size:1.1rem}
 .pitch ol{margin:18px 0 0 20px;line-height:2;font-weight:600}.pitch li::marker{color:#ffb04a}
-.card{background:#fff;border-radius:22px;padding:22px;border:1px solid #dbe6f0;box-shadow:0 2px 4px #0b2a5b0d,0 16px 40px #0b2a5b17;animation:rise .4s}
-#loginForm{width:100%;max-width:390px;text-align:center;position:relative;z-index:1;background:#fffffff2;border-radius:28px;padding:32px 26px;box-shadow:0 30px 60px #0006}
+.card{background:#fff;border-radius:22px;padding:22px;border:1px solid var(--line);box-shadow:0 2px 4px #0b2a5b0d,0 16px 40px #0b2a5b17;animation:rise .35s}
+#loginForm{width:100%;max-width:400px;text-align:center;position:relative;z-index:1;background:#fffffff4;border-radius:28px;padding:32px 26px;box-shadow:0 30px 60px #0006}
 h1{color:var(--blue);font-size:2.4rem;font-weight:800}
 h2{font-size:1.15rem;color:var(--blue);margin-bottom:12px}
+h3{font-size:1rem;color:var(--blue);margin:14px 0 8px}
 label{display:block;text-align:left;font-weight:600;font-size:.9rem;margin-top:12px;flex:1}
-input,select{width:100%;min-height:48px;padding:11px;margin-top:4px;border:2px solid #d5e0ea;border-radius:12px;font:inherit;background:#f7fafc;color:var(--ink)}
+input,select{width:100%;min-height:46px;padding:10px 12px;margin-top:4px;border:2px solid #d5e0ea;border-radius:12px;font:inherit;background:#f7fafc;color:var(--ink)}
 input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px #0f9d9430}
 input.invalid{border-color:#dc2626;box-shadow:0 0 0 3px #dc262622}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:#e3ebf3;color:var(--blue);font-weight:600;transition:.2s}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:#e3ebf3;color:var(--blue);font-weight:600;transition:.18s}
 button:hover{filter:brightness(.95);transform:translateY(-1px)}
 button:disabled{opacity:.6;cursor:not-allowed;transform:none}
-.btn{background:linear-gradient(90deg,#ffb04a,#f28c28);color:#1d1206;border-radius:14px;font-weight:800;min-height:46px;box-shadow:0 8px 18px #f28c2855}
+.btn{background:linear-gradient(90deg,#ffb04a,#f28c28);color:#1d1206;border-radius:12px;font-weight:800;min-height:44px;box-shadow:0 6px 16px #f28c2844}
+.btn-sm{padding:6px 10px;font-size:.82rem;min-height:34px;border-radius:9px}
 .btn-danger{background:#fee2e2;color:#991b1b}
 .btn-teal{background:#d4f3ef;color:#08645e}
+.btn-ghost{background:#f1f5f9;color:var(--blue)}
 form>.btn{width:100%;margin-top:18px;padding:12px}
-.tabs{display:flex;gap:6px;margin-top:18px}.tabs button{flex:1}
+.tabs{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}.tabs button{flex:1;min-width:110px}
 .tabs .on{background:var(--blue);color:#fff}
-.demo-hint{margin-top:12px;font-size:.78rem;color:#475569;background:#f1f5f9;padding:8px 10px;border-radius:10px;text-align:left}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 20px;background:linear-gradient(90deg,#061a3d,#0b2a5b,#0f766e);color:#fff;box-shadow:0 4px 18px #0b2a5b55;position:sticky;top:0;z-index:5}
-header b{font-size:1.2rem}#who{margin-right:auto;opacity:.85}
-main{max-width:1080px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:800px){#userView{grid-template-columns:1fr 1fr;align-items:start}}
-.hero{grid-column:1/-1;color:#fff;border-radius:22px;padding:28px 24px;background:radial-gradient(circle at 90% 20%,#f28c28aa,transparent 40%),linear-gradient(120deg,#0b2a5b,#0f766e)}
-.hero h2{color:#fff;font-size:1.8rem;margin:0}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row label{min-width:90px}
-.hint{margin-top:6px;background:#fff1df;color:#8a4a06}
-#preview{margin-top:12px;font-size:.88rem;color:#08645e;font-weight:600;min-height:1.2em}
-#preview.err{color:#b91c1c}
-.bar{height:12px;background:#e3ebf3;border-radius:9px;overflow:hidden;min-width:120px}
-.bar i{display:block;height:100%;background:var(--teal);transition:width .6s}
+.depot-tabs{display:flex;gap:6px;flex-wrap:wrap;background:#fff;padding:8px;border-radius:16px;border:1px solid var(--line)}
+.depot-tabs button{background:transparent;color:var(--muted);padding:9px 14px;border-radius:10px;font-weight:700}
+.depot-tabs button.on{background:var(--blue);color:#fff}
+.auth-msg{margin-top:12px;padding:9px 12px;border-radius:10px;font-size:.85rem;font-weight:600;text-align:left}
+.auth-msg.err{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.auth-msg.ok{background:#d4f3ef;color:#08645e;border:1px solid #99f6e4}
+.demo-hint{margin-top:14px;font-size:.78rem;color:#475569;background:#f1f5f9;padding:8px 10px;border-radius:10px;text-align:left;line-height:1.5}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 20px;background:linear-gradient(90deg,#061a3d,#0b2a5b,#0f766e);color:#fff;box-shadow:0 4px 18px #0b2a5b55;position:sticky;top:0;z-index:20}
+header b{font-size:1.2rem}#who{margin-right:auto;opacity:.9;font-weight:600}
+main{max-width:1160px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){#userView{grid-template-columns:1fr 1fr;align-items:start}.span-all{grid-column:1/-1}}
+.hero{grid-column:1/-1;color:#fff;border-radius:22px;padding:26px 24px;background:radial-gradient(circle at 90% 20%,#f28c28aa,transparent 40%),linear-gradient(120deg,#0b2a5b,#0f766e)}
+.hero h2{color:#fff;font-size:1.75rem;margin:0}
+.hero p{opacity:.92;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.row label{min-width:100px}
+.swap-row{display:flex;justify-content:center;margin:8px 0 -4px}
+.swap-btn{padding:4px 12px;font-size:.82rem;border-radius:20px;background:#eef7f7;border:1px solid #cceae7;color:var(--blue)}
+.hint{margin-top:6px;background:#fff1df;color:#8a4a06;font-size:.84rem}
+#preview{margin-top:12px;font-size:.88rem;color:var(--ok);font-weight:600;min-height:1.2em;line-height:1.4}
+#preview.err{color:var(--danger)}
+#preview .sched-note{display:block;font-weight:400;font-size:.82rem;color:#334155;margin-top:2px}
+.bar{height:12px;background:#e3ebf3;border-radius:9px;overflow:hidden;min-width:130px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .45s}
 .bar i.hot{background:var(--orange)}
-#confirm{margin-top:10px;color:#08736c;font-weight:600}
-.item{border-left:5px solid var(--teal);background:var(--bg);padding:10px 12px;border-radius:8px;margin-bottom:8px}
+#confirm{margin-top:10px;color:var(--ok);font-weight:600;font-size:.9rem}
+.item{border-left:5px solid var(--teal);background:var(--bg);padding:10px 12px;border-radius:10px;margin-bottom:8px}
 #mine .item{border:2px dashed #b9cfe0;border-left:8px solid var(--orange);background:#fff;border-radius:14px}
 .item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.8rem;font-weight:700;background:#e3ebf3;color:var(--blue)}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.78rem;font-weight:700;background:#e3ebf3;color:var(--blue)}
 .tag.need{background:#ffe2c2;color:#8a4a06}
 .tag.sent{background:#d4f3ef;color:#08645e}
 .tag.part{background:#fef3c7;color:#92400e}
 .tag.cancel{background:#fee2e2;color:#991b1b}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.stats .card{border-top:0;background:linear-gradient(145deg,#fff,#eaf6f5)}
-.stats b{display:block;font-size:2.4rem;font-weight:800;color:var(--blue)}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid #e3ebf3}
-th{background:#eef4f9;color:var(--blue)}tbody tr:hover{background:#f5fafc}
-#toasts{position:fixed;right:14px;bottom:14px;left:14px;display:grid;justify-items:end;gap:8px;pointer-events:none;z-index:30}
-.toast{background:var(--blue);color:#fff;padding:12px 16px;border-radius:12px;border-left:6px solid var(--orange);max-width:380px;animation:rise .3s}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stats .card{border-top:0;background:linear-gradient(145deg,#fff,#eaf6f5);padding:18px}
+.stats b{display:block;font-size:2.2rem;font-weight:800;color:var(--blue);margin-top:4px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e3ebf3;vertical-align:top}
+th{background:#eef4f9;color:var(--blue);font-size:.86rem}tbody tr:hover{background:#f8fbfd}
+.seg-row td{background:#f6faf9;padding:10px 14px;font-size:.86rem}
+.bus-assign-box{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.bus-assign-box select{min-height:34px;padding:4px 8px;margin-top:0;font-size:.82rem;width:auto;min-width:155px}
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center}
+.filter-bar input,.filter-bar select{min-height:40px;margin-top:0;width:auto;min-width:180px;flex:1;max-width:280px}
+.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.route-card{background:#f7fafc;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stops-chain{font-size:.82rem;color:#334155;margin-top:8px;line-height:1.6}
+#toasts{position:fixed;right:14px;bottom:14px;left:14px;display:grid;justify-items:end;gap:8px;pointer-events:none;z-index:40}
+.toast{background:var(--blue);color:#fff;padding:12px 16px;border-radius:12px;border-left:6px solid var(--orange);max-width:400px;animation:rise .25s}
+.toast.err{border-left-color:#ef4444;background:#7f1d1d}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #banner{display:grid;gap:10px}#banner:empty{display:none}.alert{border-left:8px solid var(--orange);background:linear-gradient(90deg,#fff1df,#fff)}.alert p{margin:6px 0 10px}
 #bell{background:var(--orange);color:#1d1206;padding:4px 12px;border-radius:20px;font-weight:700}
@@ -77,52 +99,25 @@ th{background:#eef4f9;color:var(--blue)}tbody tr:hover{background:#f5fafc}
 .station-input-wrap input{margin-top:0;padding-right:44px}
 .station-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:6px 10px;background:#e6f2f1;color:var(--blue);border-radius:8px;font-size:.85rem;min-width:34px}
 .station-toggle:hover{transform:translateY(-50%);background:#cceae7}
-.sugg{
-  position:absolute;
-  left:0;right:0;top:100%;
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-  margin-top:4px;
-  padding:6px;
-  background:#fff;
-  border:2px solid var(--teal);
-  border-radius:12px;
-  box-shadow:0 12px 28px #0b2a5b28;
-  max-height:240px;
-  overflow-y:scroll;
-  scrollbar-width:thin;
-  scrollbar-color:#0f9d94 #e3ebf3;
-  z-index:15;
-}
+.sugg{position:absolute;left:0;right:0;top:100%;display:flex;flex-direction:column;gap:4px;margin-top:4px;padding:6px;background:#fff;border:2px solid var(--teal);border-radius:12px;box-shadow:0 12px 28px #0b2a5b28;max-height:240px;overflow-y:scroll;scrollbar-width:thin;scrollbar-color:#0f9d94 #e3ebf3;z-index:25}
 .sugg:empty{display:none}
 .sugg::-webkit-scrollbar{width:10px}
 .sugg::-webkit-scrollbar-track{background:#e3ebf3;border-radius:8px}
 .sugg::-webkit-scrollbar-thumb{background:var(--teal);border-radius:8px;border:2px solid #e3ebf3}
 .sugg::-webkit-scrollbar-thumb:hover{background:#0b7a73}
-.sugg button{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  text-align:left;
-  background:#eef7f7;
-  padding:9px 12px;
-  width:100%;
-  border:1px solid #d5e7e7;
-  border-radius:8px;
-  flex-shrink:0;
-}
+.sugg button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#eef7f7;padding:9px 12px;width:100%;border:1px solid #d5e7e7;border-radius:8px;flex-shrink:0}
 .sugg button:hover,.sugg button.active{background:#c9eee9;border-color:var(--teal);transform:none}
 .sugg .direct-pill{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:12px;background:#d4f3ef;color:#08645e;white-space:nowrap}
 .sugg-message{padding:9px 11px;background:#fff7e8;color:#80520b;border:1px solid #f3d7a6;border-radius:9px;font-size:.82rem}
-.field-err{font-size:.8rem;color:#b91c1c;margin-top:4px;font-weight:600}
+.field-err{font-size:.8rem;color:var(--danger);margin-top:4px;font-weight:600}
 #coming{grid-column:1/-1}#coming:empty{display:none}
 #coming .card{background:#e6f7f4;border:2px solid var(--teal);text-align:center}#coming h2{font-size:1.6rem}
 .road{position:relative;height:52px;margin-top:8px;border-bottom:5px dashed var(--blue);overflow:hidden}
 .road span{position:absolute;font-size:38px;animation:drive 5s linear infinite}
 #show{margin-top:12px;width:100%}
-.actions-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.actions-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--muted);font-size:.86rem}
+.rules-strip{font-size:.82rem;color:var(--muted);margin-top:10px;background:#f4f8fb;padding:8px 12px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -130,22 +125,23 @@ th{background:#eef4f9;color:var(--blue)}tbody tr:hover{background:#f5fafc}
 <section id="login">
   <div class="pitch">
     <h2>Buses that go where people are waiting</h2>
-    <p>Tell your depot where you need to go. When enough people ask, a bus is dispatched from the backend fleet.</p>
-    <ol><li>Request your route</li><li>The depot sees real-time demand</li><li>An additional bus is allocated</li></ol>
+    <p>Request your route from the verified station list. When passenger demand hits the threshold, the depot allocates additional buses from the database fleet.</p>
+    <ol><li>Request your route</li><li>Depot monitors live OD &amp; segment demand</li><li>Additional bus is assigned atomically</li></ol>
   </div>
   <form class="card" id="loginForm" novalidate>
     <h1>🚌 SmartBus</h1>
     <p>Your route. Your demand. Your bus.</p>
     <div class="tabs">
       <button type="button" class="on" data-role="user">Passenger Login</button>
-      <button type="button" class="depot-tab" data-role="depot">Depot Login</button>
+      <button type="button" data-role="depot">Depot Login</button>
     </div>
     <h2 id="formTitle" style="margin:16px 0 0">Log in</h2>
     <label><span id="idLabel">Mobile number</span><input id="userId" inputmode="numeric" maxlength="10" autocomplete="username" placeholder="e.g. 9876543210"></label>
     <label id="answerBox" hidden>Security answer: name of your first school<input id="answer" autocomplete="off"></label>
     <label><span id="passLabel">Password</span><input id="pass" type="password" autocomplete="off"></label>
     <label id="pass2Box" hidden>Confirm password<input id="pass2" type="password" autocomplete="off"></label>
-    <small id="rule" hidden>At least 6 characters, with 1 number and 1 special character (like @ # $ !)</small>
+    <small id="rule" hidden class="muted">At least 6 characters, with 1 number and 1 special character (like @ # $ !)</small>
+    <div id="authMsg" class="auth-msg" hidden></div>
     <button class="btn" id="go">Log in</button>
     <div class="row" style="justify-content:center;margin-top:12px">
       <button type="button" id="toSignup">Create account</button>
@@ -153,9 +149,9 @@ th{background:#eef4f9;color:var(--blue)}tbody tr:hover{background:#f5fafc}
       <button type="button" id="toLogin" hidden>Back to login</button>
     </div>
     <div class="demo-hint">
-      <b>Demo accounts:</b><br>
+      <b>Demo accounts (stored in DB):</b><br>
       Passenger: <code>9876543210</code> / <code>Yaswanth@21</code><br>
-      Depot: <code>1001</code> / <code>Depot@1</code>
+      Depot: <code>1001</code> / <code>Depot@1</code> · Security answer: <code>school</code>
     </div>
   </form>
 </section>
@@ -165,15 +161,18 @@ th{background:#eef4f9;color:var(--blue)}tbody tr:hover{background:#f5fafc}
     <b>🚌 SmartBus</b><span id="who"></span>
     <span id="apiStatus">Connecting...</span>
     <span id="bell" hidden></span>
-    <button id="demo">Load Demo Data</button>
+    <button id="demo" hidden>Load Demo Data</button>
     <button id="logout">Log out</button>
   </header>
 
   <main id="userView" hidden>
-    <div class="hero"><h2>Plan your next ride</h2><p>Choose your stops from the given station list, pick date &amp; time, and send your request.</p></div>
+    <div class="hero">
+      <h2>Plan your next ride</h2>
+      <p>Choose stops from the 57 seeded stations. Requests, duplicate checks, and allocations sync live with the database.</p>
+    </div>
     <div id="coming" role="status"></div>
     <form class="card" id="reqForm" novalidate>
-      <h2>🎫 Where are you going?</h2>
+      <h2>🎫 Request an Additional Bus</h2>
       <div class="station-field">
         <label for="from">Source (choose from list)</label>
         <div class="station-input-wrap">
@@ -183,6 +182,9 @@ th{background:#eef4f9;color:var(--blue)}tbody tr:hover{background:#f5fafc}
         <div class="sugg" id="fromSugg" role="listbox" aria-label="Source stations"></div>
         <div class="field-err" id="fromErr" hidden></div>
         <button type="button" class="hint" id="fromHint" hidden></button>
+      </div>
+      <div class="swap-row">
+        <button type="button" class="swap-btn" id="swapStations">⇄ Swap source &amp; destination</button>
       </div>
       <div class="station-field">
         <label for="to">Destination (choose from list)</label>
@@ -197,46 +199,162 @@ th{background:#eef4f9;color:var(--blue)}tbody tr:hover{background:#f5fafc}
       <div class="row">
         <label>Date<input id="date" type="date"></label>
         <label>Time<input id="time" type="time"></label>
+        <label style="max-width:120px">Passengers<input id="paxCount" type="number" min="1" max="10" value="1"></label>
       </div>
-      <div id="preview"></div>
+      <div id="preview" role="status"></div>
       <button class="btn" id="submitReq">Submit Request</button>
       <p id="confirm" role="status"></p>
+      <div id="rulesStrip" class="rules-strip"></div>
     </form>
+
     <div class="card">
-      <h2>🧾 My Requests</h2>
+      <div class="item-head" style="margin-bottom:10px">
+        <h2 style="margin:0">🧾 My Requests</h2>
+        <button type="button" class="btn-sm btn-ghost" id="refreshUser">↻ Refresh</button>
+      </div>
       <div id="mine">Loading...</div>
       <button id="show">▶ Showcase: simulate demand &amp; allocate my bus</button>
+    </div>
+
+    <div class="card span-all">
+      <div class="item-head">
+        <h2 style="margin:0">🗺️ Available Corridor Routes &amp; Stops</h2>
+        <button type="button" class="btn-sm btn-teal" id="toggleUserRoutes">Show routes</button>
+      </div>
+      <div id="userRoutesBox" hidden style="margin-top:12px"></div>
     </div>
   </main>
 
   <main id="depotView" hidden>
-    <div class="hero"><h2>Depot control room</h2><p>Live passenger demand, route evaluation, and fleet allocation.</p></div>
+    <div class="hero">
+      <h2>Depot control room</h2>
+      <p>Live demand evaluation, segment load tracking, fleet assignment, and service history from the backend database.</p>
+    </div>
     <div class="actions-bar">
       <button class="btn" id="evalAll">⚙️ Evaluate Demand (All Routes)</button>
-      <button class="btn-teal" id="refreshDepot">↻ Refresh</button>
+      <button class="btn-teal" id="demoDepot">Load Demo Data (26 / 30 / 80)</button>
+      <button class="btn-ghost" id="refreshDepot">↻ Refresh</button>
     </div>
-    <div id="banner" role="alert"></div>
-    <div class="stats" id="stats"></div>
-    <div class="card scroll"><h2>🗺️ Route demand</h2>
-      <table><thead><tr><th>Route</th><th>Departure</th><th>Demand</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody id="routes"></tbody></table>
-    </div>
-    <div class="card scroll"><h2>🚌 Allocations</h2>
-      <table><thead><tr><th>ID</th><th>Route / OD</th><th>Passengers</th><th>Buses</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody id="allocs"></tbody></table>
-    </div>
-    <div class="card scroll"><h2>👥 Passenger requests (latest 200)</h2><div id="all" style="max-height:260px;overflow:auto"></div></div>
-    <div class="card"><h2>🔔 Alerts &amp; Notifications</h2><div id="notes"></div></div>
+    <nav class="depot-tabs" id="depotTabs">
+      <button type="button" class="on" data-tab="demand">Overview &amp; Demand</button>
+      <button type="button" data-tab="allocs">Allocations</button>
+      <button type="button" data-tab="fleet">Fleet &amp; Schedules</button>
+      <button type="button" data-tab="segments">Segments &amp; Routes</button>
+      <button type="button" data-tab="requests">Requests &amp; History</button>
+    </nav>
+
+    <section id="tab-demand" style="display:grid;gap:16px">
+      <div id="banner" role="alert"></div>
+      <div class="stats" id="stats"></div>
+      <div class="card scroll">
+        <h2>🗺️ Unallocated Route Demand</h2>
+        <table>
+          <thead><tr><th>Route / OD</th><th>Departure</th><th>Demand</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="routes"></tbody>
+        </table>
+      </div>
+      <div class="card"><h2>🔔 Active Alerts &amp; Notifications</h2><div id="notes"></div></div>
+    </section>
+
+    <section id="tab-allocs" hidden style="display:grid;gap:16px">
+      <div class="card scroll">
+        <div class="item-head" style="margin-bottom:10px">
+          <h2 style="margin:0">🚌 Allocations &amp; Bus Assignment</h2>
+          <span class="muted">Assign buses automatically or choose a specific available bus at the departure station.</span>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Route / OD</th><th>Passengers</th><th>Buses</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="allocs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-fleet" hidden style="display:grid;gap:16px">
+      <div class="card scroll">
+        <h2>🚌 Additional Bus Fleet</h2>
+        <div class="filter-bar">
+          <select id="fleetStatusFilter">
+            <option value="">All statuses</option>
+            <option value="available">Available</option>
+            <option value="assigned">Assigned</option>
+          </select>
+          <input id="fleetStationFilter" placeholder="Filter by bus number or station...">
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Bus Number</th><th>Capacity</th><th>Current Station</th><th>Status</th></tr></thead>
+          <tbody id="fleetBody"></tbody>
+        </table>
+      </div>
+      <div class="card scroll">
+        <h2>🕒 Scheduled Buses &amp; Segment Seat Availability</h2>
+        <table>
+          <thead><tr><th>Bus ID</th><th>Route</th><th>Origin → Destination</th><th>Departure</th><th>Min Seats</th><th>Segments</th><th>Status</th></tr></thead>
+          <tbody id="schedBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-segments" hidden style="display:grid;gap:16px">
+      <div class="card scroll">
+        <div class="item-head" style="margin-bottom:10px">
+          <h2 style="margin:0">📊 Segment-by-Segment Demand Loads</h2>
+          <select id="segRouteFilter" style="width:auto;min-width:220px;min-height:38px;margin-top:0"></select>
+        </div>
+        <h3>Live Accepted Demand</h3>
+        <table>
+          <thead><tr><th>Route</th><th>From Station</th><th>To Station</th><th>Passengers</th></tr></thead>
+          <tbody id="segLiveBody"></tbody>
+        </table>
+        <h3>Persisted Allocation Segments</h3>
+        <table>
+          <thead><tr><th>Allocation</th><th>Order</th><th>From Station</th><th>To Station</th><th>Passengers</th></tr></thead>
+          <tbody id="segPersistedBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>🛤️ All Corridor Routes &amp; Stops</h2>
+        <div id="depotRoutesBox" class="route-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-requests" hidden style="display:grid;gap:16px">
+      <div class="card">
+        <h2>👥 Passenger Requests (latest 200)</h2>
+        <div class="filter-bar">
+          <input id="reqSearch" placeholder="Search ID, mobile, or station...">
+          <select id="reqStatusFilter">
+            <option value="">All statuses</option>
+            <option value="accepted">Accepted (waiting)</option>
+            <option value="pending">Pending allocation</option>
+            <option value="partially_assigned">Partially assigned</option>
+            <option value="assigned">Assigned</option>
+          </select>
+        </div>
+        <div id="all" style="max-height:340px;overflow:auto"></div>
+      </div>
+      <div class="card scroll">
+        <h2>📜 Service History</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Allocation</th><th>Request</th><th>Event</th><th>Passengers</th><th>Notes</th><th>Timestamp</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 </div>
 
 <div id="toasts" aria-live="polite"></div>
 <script>
-const API_BASE = location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+const API_BASE = (() => {
+  if (location.protocol === "file:") return "http://127.0.0.1:8000";
+  if (location.port && location.port !== "8000" && (location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    return "http://127.0.0.1:8000";
+  }
+  return "";
+})();
 const API = API_BASE + "/api/v1";
 const SESSION_KEY = "smartbus_session";
 
-// Exact 57 stations matching app/core/seed.py — used only if API is unreachable so users can still browse given stations.
 const FALLBACK_STATIONS = [
   "Adilabad","Amaravati","Anakapalli","Anandapuram","Anantapur","Araku Valley","Atchutapuram",
   "Bengaluru","Bheemunipatnam","Bhimavaram","Bhogapuram","Chennai","Chittoor","Chodavaram",
@@ -253,39 +371,75 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const session = () => JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
 const day = offset => { const t = new Date(Date.now() + offset * 864e5); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const fmtTime = iso => { try { return iso ? new Date(iso).toLocaleString() : ""; } catch { return String(iso || ""); } };
 
 let apiOnline = false;
+let dbDialect = "";
 let STATIONS = [...FALLBACK_STATIONS];
 let STATION_BY_NAME = {};
-let ROUTE_STOPS_BY_ID = {};  // route_id -> Set of station_ids
-let ROUTES_BY_ID = {};       // route_id -> route obj
-let CFG = { bus_capacity: 50, minimum_additional_demand: 25, duplicate_window_minutes: 20 };
+let STATION_BY_ID = {};
+let ROUTES = [];
+let ROUTES_BY_ID = {};
+let ROUTE_STOPS_BY_ID = {};
+let ROUTE_STOP_LIST = {};
+let CFG = { bus_capacity: 50, minimum_additional_demand: 25, duplicate_window_minutes: 20, normal_bus_wait_window_minutes: 15 };
+
 let role = "user";
 let mode = "login";
+let activeDepotTab = "demand";
 let matchedRoute = null;
+let previewSeq = 0;
 let pollTimer = null;
 let lastKnownSentCount = 0;
+
+// Cached depot datasets for instant filtering without extra round-trips
+let lastOverview = null;
+let lastFleet = [];
+let expandedAllocIds = new Set();
 
 const activeIndex = { from: -1, to: -1 };
 const isOpen = { from: false, to: false };
 
-function rebuildStationMap() {
+function rebuildStationMaps() {
   STATION_BY_NAME = {};
-  STATIONS.forEach(st => { STATION_BY_NAME[st.name.toLowerCase()] = st; });
+  STATION_BY_ID = {};
+  STATIONS.forEach(st => {
+    STATION_BY_NAME[st.name.toLowerCase()] = st;
+    STATION_BY_ID[String(st.id)] = st;
+  });
 }
-rebuildStationMap();
+rebuildStationMaps();
 
 function busesRequired(p, cap = CFG.bus_capacity, min = CFG.minimum_additional_demand) {
   if (p < min) return 0;
   return Math.floor(p / cap) + (p % cap >= min ? 1 : 0);
 }
 
-function toast(msg) {
+function toast(msg, isError = false) {
   const t = document.createElement("div");
-  t.className = "toast";
+  t.className = "toast" + (isError ? " err" : "");
   t.textContent = msg;
   $("toasts").append(t);
   setTimeout(() => t.remove(), 5000);
+}
+
+async function withBusy(btn, fn) {
+  if (!btn) return fn();
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try {
+    return await fn();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function setAuthMsg(msg, isError = true) {
+  const el = $("authMsg");
+  if (!msg) { el.hidden = true; el.textContent = ""; return; }
+  el.hidden = false;
+  el.className = "auth-msg " + (isError ? "err" : "ok");
+  el.textContent = msg;
 }
 
 function setApiBadge(online, label) {
@@ -301,14 +455,11 @@ function setApiBadge(online, label) {
   }
 }
 
-async function apiFetch(path, opts = {}) {
-  const s = session();
-  const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
-  if (s?.id && !headers["X-Person-ID"]) headers["X-Person-ID"] = s.id;
+async function rawFetch(url, opts = {}) {
   let res;
   try {
-    res = await fetch(API + path, { ...opts, headers });
-  } catch (networkErr) {
+    res = await fetch(url, opts);
+  } catch {
     const err = new Error("Cannot reach backend API. Start uvicorn app.main:app and open http://127.0.0.1:8000");
     err.isNetwork = true;
     throw err;
@@ -325,6 +476,13 @@ async function apiFetch(path, opts = {}) {
   return data;
 }
 
+async function apiFetch(path, opts = {}) {
+  const s = session();
+  const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+  if (s?.id && !headers["X-Person-ID"]) headers["X-Person-ID"] = s.id;
+  return rawFetch(API + path, { ...opts, headers });
+}
+
 function normalizeStationList(payload) {
   let rows = Array.isArray(payload) ? payload :
     (payload?.items || payload?.stations || payload?.results || payload?.data || []);
@@ -338,18 +496,48 @@ function normalizeStationList(payload) {
 
 async function loadRouteStopMap() {
   const routes = await apiFetch("/routes");
+  ROUTES = Array.isArray(routes) ? routes : [];
   ROUTES_BY_ID = {};
   ROUTE_STOPS_BY_ID = {};
-  if (!Array.isArray(routes)) return;
-  routes.forEach(r => { ROUTES_BY_ID[r.id] = r; });
+  ROUTE_STOP_LIST = {};
+  ROUTES.forEach(r => { ROUTES_BY_ID[r.id] = r; });
+
   await Promise.allSettled(
-    routes.map(async r => {
+    ROUTES.map(async r => {
       const stops = await apiFetch(`/routes/${r.id}/stops`);
       if (Array.isArray(stops)) {
         ROUTE_STOPS_BY_ID[r.id] = new Set(stops.map(s => String(s.station_id)));
+        ROUTE_STOP_LIST[r.id] = stops;
       }
     })
   );
+
+  // Populate segment filter dropdown
+  const sel = $("segRouteFilter");
+  if (sel) {
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">All routes</option>` +
+      ROUTES.map(r => `<option value="${esc(r.id)}">${esc(r.code)} — ${esc(r.name)}</option>`).join("");
+    if (prev) sel.value = prev;
+  }
+}
+
+function renderRoutesCards(containerId) {
+  const box = $(containerId);
+  if (!box) return;
+  if (!ROUTES.length) {
+    box.innerHTML = `<div class="muted">Routes are not loaded yet.</div>`;
+    return;
+  }
+  box.innerHTML = ROUTES.map(r => {
+    const stops = (ROUTE_STOP_LIST[r.id] || [])
+      .map(s => STATION_BY_ID[String(s.station_id)]?.name || `Station #${s.station_id}`);
+    return `<div class="route-card">
+      <b>${esc(r.code)}</b><br>
+      <span class="muted">${esc(r.name)}</span>
+      <div class="stops-chain">${stops.map(esc).join(" → ") || "No stops configured"}</div>
+    </div>`;
+  }).join("");
 }
 
 function isDirectPair(idA, idB) {
@@ -358,31 +546,44 @@ function isDirectPair(idA, idB) {
   return Object.values(ROUTE_STOPS_BY_ID).some(set => set.has(a) && set.has(b));
 }
 
+function updateRulesStrip() {
+  const el = $("rulesStrip");
+  if (!el) return;
+  el.textContent = `Rules from backend DB: bus capacity ${CFG.bus_capacity} · triggers additional bus at ${CFG.minimum_additional_demand}+ waiting · duplicate window ${CFG.duplicate_window_minutes} min · scheduled lookahead ${CFG.normal_bus_wait_window_minutes} min.`;
+}
+
 async function bootstrap() {
   try {
-    const [cfgResult, stationResult] = await Promise.allSettled([
+    const [healthRes, cfgRes, stationRes] = await Promise.allSettled([
+      rawFetch(API_BASE + "/health"),
       apiFetch("/config"),
       apiFetch("/stations?limit=200"),
     ]);
 
-    if (cfgResult.status === "fulfilled" && cfgResult.value) CFG = cfgResult.value;
-    if (stationResult.status !== "fulfilled") throw stationResult.reason;
+    if (healthRes.status === "fulfilled" && healthRes.value) {
+      dbDialect = healthRes.value.dialect || "db";
+    }
+    if (cfgRes.status === "fulfilled" && cfgRes.value) {
+      CFG = { ...CFG, ...cfgRes.value };
+    }
+    updateRulesStrip();
+    if (stationRes.status !== "fulfilled") throw stationRes.reason;
 
-    const loaded = normalizeStationList(stationResult.value);
+    const loaded = normalizeStationList(stationRes.value);
     if (loaded.length) {
       STATIONS = loaded;
-      rebuildStationMap();
+      rebuildStationMaps();
     }
-    setApiBadge(true, `API Online (${STATIONS.length} stations)`);
-    loadRouteStopMap().then(() => {
-      ["from", "to"].forEach(id => { if (isOpen[id]) renderSuggestions(id, false); });
-    }).catch(() => {});
-  } catch (e) {
-    // Keep FALLBACK_STATIONS loaded so the dropdown always shows the given 57 stations.
+    setApiBadge(true, `${dbDialect ? dbDialect.toUpperCase() : "API"} Online · ${STATIONS.length} stations`);
+    await loadRouteStopMap().catch(() => {});
+    if (!$("userRoutesBox").hidden) renderRoutesCards("userRoutesBox");
+    ["from", "to"].forEach(id => { if (isOpen[id]) renderSuggestions(id, false); });
+  } catch {
     if (!STATIONS.length) {
       STATIONS = [...FALLBACK_STATIONS];
-      rebuildStationMap();
+      rebuildStationMaps();
     }
+    updateRulesStrip();
     setApiBadge(false, `API Offline (${STATIONS.length} stations cached)`);
   }
 }
@@ -405,6 +606,7 @@ const strong = p => p.length >= 6 && /\d/.test(p) && /[^A-Za-z0-9\s]/.test(p);
 function setMode(m) {
   mode = m;
   $("loginForm").reset();
+  setAuthMsg("");
   const title = { login: "Log in", signup: "Create account", forgot: "Reset password" }[m];
   $("formTitle").textContent = $("go").textContent = title;
   $("passLabel").textContent = m === "forgot" ? "New password" : "Password";
@@ -417,51 +619,57 @@ $("toSignup").onclick = () => setMode("signup");
 $("toForgot").onclick = () => setMode("forgot");
 $("toLogin").onclick = () => setMode("login");
 
-$("loginForm").onsubmit = async e => {
+$("loginForm").onsubmit = e => {
   e.preventDefault();
-  const id = $("userId").value.trim();
-  const pass = $("pass").value;
-  if (role === "user" && !/^[6-9]\d{9}$/.test(id)) return toast("Enter a valid 10-digit mobile number");
-  if (role === "depot" && !/^\d{3,6}$/.test(id)) return toast("Depot ID must be 3 to 6 digits");
-  try {
-    if (mode === "login") {
-      const res = await apiFetch("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ role, identifier: id, password: pass }),
-      });
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: res.role, id: res.identifier }));
-      lastKnownSentCount = 0;
-      setMode("login");
-      await bootstrap();
-      await render();
-      startPolling();
-      toast(`Welcome, ${res.role === "depot" ? "Depot " : "Passenger "}${res.identifier}`);
-    } else if (mode === "signup") {
-      const ans = $("answer").value.trim();
-      if (!ans) return toast("Enter the security answer");
-      if (!strong(pass)) return toast("Password needs 6+ characters, 1 number and 1 special character");
-      if (pass !== $("pass2").value) return toast("Passwords do not match");
-      const res = await apiFetch("/auth/signup", {
-        method: "POST",
-        body: JSON.stringify({ role, identifier: id, password: pass, security_answer: ans }),
-      });
-      toast(res.message);
-      setMode("login");
-    } else {
-      const ans = $("answer").value.trim();
-      if (!ans) return toast("Enter the security answer");
-      if (!strong(pass)) return toast("Password needs 6+ characters, 1 number and 1 special character");
-      if (pass !== $("pass2").value) return toast("Passwords do not match");
-      const res = await apiFetch("/auth/forgot-password", {
-        method: "POST",
-        body: JSON.stringify({ role, identifier: id, security_answer: ans, new_password: pass }),
-      });
-      toast(res.message);
-      setMode("login");
+  withBusy($("go"), async () => {
+    setAuthMsg("");
+    const id = $("userId").value.trim();
+    const pass = $("pass").value;
+    if (role === "user" && !/^[6-9]\d{9}$/.test(id)) return setAuthMsg("Enter a valid 10-digit mobile number.");
+    if (role === "depot" && !/^\d{3,6}$/.test(id)) return setAuthMsg("Depot ID must be 3 to 6 digits.");
+    try {
+      if (mode === "login") {
+        const res = await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ role, identifier: id, password: pass }),
+        });
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: res.role, id: res.identifier }));
+        lastKnownSentCount = 0;
+        setMode("login");
+        await bootstrap();
+        await render();
+        startPolling();
+        toast(`Welcome, ${res.role === "depot" ? "Depot " : "Passenger "}${res.identifier}`);
+      } else if (mode === "signup") {
+        const ans = $("answer").value.trim();
+        if (!ans) return setAuthMsg("Enter the security answer.");
+        if (!strong(pass)) return setAuthMsg("Password needs 6+ characters, 1 number and 1 special character.");
+        if (pass !== $("pass2").value) return setAuthMsg("Passwords do not match.");
+        const res = await apiFetch("/auth/signup", {
+          method: "POST",
+          body: JSON.stringify({ role, identifier: id, password: pass, security_answer: ans }),
+        });
+        setMode("login");
+        setAuthMsg(res.message, false);
+        toast(res.message);
+      } else {
+        const ans = $("answer").value.trim();
+        if (!ans) return setAuthMsg("Enter the security answer.");
+        if (!strong(pass)) return setAuthMsg("Password needs 6+ characters, 1 number and 1 special character.");
+        if (pass !== $("pass2").value) return setAuthMsg("Passwords do not match.");
+        const res = await apiFetch("/auth/forgot-password", {
+          method: "POST",
+          body: JSON.stringify({ role, identifier: id, security_answer: ans, new_password: pass }),
+        });
+        setMode("login");
+        setAuthMsg(res.message, false);
+        toast(res.message);
+      }
+    } catch (err) {
+      setAuthMsg(err.message, true);
+      toast(err.message, true);
     }
-  } catch (err) {
-    toast(err.message);
-  }
+  });
 };
 
 function stopPolling() {
@@ -475,6 +683,7 @@ function startPolling() {
 $("logout").onclick = () => {
   stopPolling();
   sessionStorage.removeItem(SESSION_KEY);
+  expandedAllocIds.clear();
   $("reqForm").reset();
   setupForm();
   render();
@@ -506,21 +715,20 @@ function renderSuggestions(id, showAll = false) {
   const typed = showAll ? "" : input.value.trim().toLowerCase();
   const hasRoutes = Object.keys(ROUTE_STOPS_BY_ID).length > 0;
 
-  let matches = STATIONS
+  const matches = STATIONS
     .filter(st => !other || String(st.id) !== String(other.id))
-    .filter(st => !typed || st.name.toLowerCase().includes(typed));
-
-  matches.sort((a, b) => {
-    const aDirect = other && hasRoutes ? Number(isDirectPair(other.id, a.id)) : 0;
-    const bDirect = other && hasRoutes ? Number(isDirectPair(other.id, b.id)) : 0;
-    if (aDirect !== bDirect) return bDirect - aDirect;
-    if (typed) {
-      const aStarts = Number(a.name.toLowerCase().startsWith(typed));
-      const bStarts = Number(b.name.toLowerCase().startsWith(typed));
-      if (aStarts !== bStarts) return bStarts - aStarts;
-    }
-    return a.name.localeCompare(b.name);
-  });
+    .filter(st => !typed || st.name.toLowerCase().includes(typed))
+    .sort((a, b) => {
+      const aDirect = other && hasRoutes ? Number(isDirectPair(other.id, a.id)) : 0;
+      const bDirect = other && hasRoutes ? Number(isDirectPair(other.id, b.id)) : 0;
+      if (aDirect !== bDirect) return bDirect - aDirect;
+      if (typed) {
+        const aStarts = Number(a.name.toLowerCase().startsWith(typed));
+        const bStarts = Number(b.name.toLowerCase().startsWith(typed));
+        if (aStarts !== bStarts) return bStarts - aStarts;
+      }
+      return a.name.localeCompare(b.name);
+    });
 
   isOpen[id] = true;
   activeIndex[id] = -1;
@@ -593,7 +801,6 @@ function updateSpellingHint(id) {
 
   input.addEventListener("focus", () => {
     closeSuggestions(otherId);
-    // If an exact station is already selected, show the full list so changing stations is effortless.
     renderSuggestions(id, Boolean(exactStation(input.value)));
   });
 
@@ -629,12 +836,9 @@ function updateSpellingHint(id) {
       return;
     }
     buttons.forEach((b, idx) => b.classList.toggle("active", idx === activeIndex[id]));
-    if (buttons[activeIndex[id]]) {
-      buttons[activeIndex[id]].scrollIntoView({ block: "nearest" });
-    }
+    if (buttons[activeIndex[id]]) buttons[activeIndex[id]].scrollIntoView({ block: "nearest" });
   });
 
-  // Delay close slightly, cancelled if user clicks/drags inside the suggestion dropdown or scrollbar.
   input.addEventListener("blur", () => {
     setTimeout(() => {
       if (document.activeElement !== input) {
@@ -644,7 +848,7 @@ function updateSpellingHint(id) {
     }, 150);
   });
 
-  // Crucial: prevent input blur for ANY pointerdown/mousedown inside box, INCLUDING dragging the scrollbar!
+  // Keep input focused when clicking OR dragging the scrollbar inside .sugg
   const keepFocus = e => { e.preventDefault(); };
   box.addEventListener("pointerdown", keepFocus);
   box.addEventListener("mousedown", keepFocus);
@@ -673,7 +877,15 @@ document.querySelectorAll(".station-toggle").forEach(btn => {
   });
 });
 
-// Close dropdowns when clicking outside station fields
+$("swapStations").onclick = () => {
+  const tmp = $("from").value;
+  $("from").value = $("to").value;
+  $("to").value = tmp;
+  closeSuggestions("from");
+  closeSuggestions("to");
+  previewRoute();
+};
+
 document.addEventListener("click", e => {
   if (!e.target.closest(".station-field")) {
     closeSuggestions("from");
@@ -681,7 +893,9 @@ document.addEventListener("click", e => {
   }
 });
 
+// Sequence-guarded route preview prevents stale responses from overwriting newer picks
 async function previewRoute() {
+  const seq = ++previewSeq;
   matchedRoute = null;
   const src = exactStation($("from").value);
   const dst = exactStation($("to").value);
@@ -700,68 +914,96 @@ async function previewRoute() {
   }
   try {
     const routes = await apiFetch(`/routes/match?source_station_id=${src.id}&destination_station_id=${dst.id}`);
+    if (seq !== previewSeq) return;
     matchedRoute = routes[0];
-    box.textContent = `✓ Direct route: ${matchedRoute.code} — ${matchedRoute.name}`;
+    let schedHtml = "";
+    try {
+      const scheds = await apiFetch(`/scheduled-buses/availability?route_id=${matchedRoute.id}`);
+      if (seq !== previewSeq) return;
+      if (Array.isArray(scheds) && scheds.length) {
+        const minSeats = Math.min(...scheds[0].segments.map(s => s.available_seats));
+        schedHtml = `<span class="sched-note">🕒 Next scheduled bus: ${esc(fmtTime(scheds[0].departure_at))} (${minSeats} min open seats across segments)</span>`;
+      } else {
+        schedHtml = `<span class="sched-note">No upcoming scheduled bus on this route — demand counts directly toward an additional bus.</span>`;
+      }
+    } catch { /* optional info */ }
+    box.innerHTML = `✓ Direct route: <b>${esc(matchedRoute.code)}</b> — ${esc(matchedRoute.name)}${schedHtml}`;
   } catch (err) {
+    if (seq !== previewSeq) return;
     box.className = "err";
     box.textContent = `⚠ ${err.message}`;
   }
 }
 
 // ---------- Passenger Submit ----------
-$("reqForm").onsubmit = async e => {
+$("reqForm").onsubmit = e => {
   e.preventDefault();
-  const src = validateStationInput("from", true);
-  const dst = validateStationInput("to", true);
-  const travel_date = $("date").value;
-  const travel_time = $("time").value;
-  if (!src || !dst) return toast("Choose both source and destination only from the given stations list.");
-  if (String(src.id) === String(dst.id)) return toast("Source and destination must be different");
-  if (!travel_date || travel_date < day(0)) return toast("Choose today or a future date");
-  if (!apiOnline) {
-    await bootstrap();
-    if (!apiOnline) return toast("Backend API is offline. Start uvicorn app.main:app first.");
-  }
-  if (!matchedRoute) await previewRoute();
-  if (!matchedRoute) return toast("No direct route connects those stations.");
+  withBusy($("submitReq"), async () => {
+    const src = validateStationInput("from", true);
+    const dst = validateStationInput("to", true);
+    const travel_date = $("date").value;
+    const travel_time = $("time").value;
+    const passenger_count = Math.max(1, Math.min(10, parseInt($("paxCount").value, 10) || 1));
+    $("paxCount").value = String(passenger_count);
 
-  try {
-    const created = await apiFetch("/requests", {
-      method: "POST",
-      body: JSON.stringify({
-        route_id: matchedRoute.id,
-        source_station_id: src.id,
-        destination_station_id: dst.id,
-        passenger_count: 1,
-        travel_date,
-        travel_time,
-      }),
-    });
-    $("confirm").textContent = `Request #${created.id} accepted on ${matchedRoute.code}. Duplicate window: ${CFG.duplicate_window_minutes} min.`;
-    toast("Request submitted to SmartBus API!");
-    await render();
-  } catch (err) {
-    toast(err.message);
-  }
+    if (!src || !dst) return toast("Choose both source and destination only from the given stations list.", true);
+    if (String(src.id) === String(dst.id)) return toast("Source and destination must be different.", true);
+    if (!travel_date || travel_date < day(0)) return toast("Choose today or a future date.", true);
+    if (travel_date === day(0) && travel_time) {
+      const chosen = new Date(`${travel_date}T${travel_time}`);
+      if (!isNaN(chosen.getTime()) && chosen.getTime() < Date.now() - 60000) {
+        return toast("Choose a future time for today.", true);
+      }
+    }
+    if (!apiOnline) {
+      await bootstrap();
+      if (!apiOnline) return toast("Backend API is offline. Start uvicorn app.main:app first.", true);
+    }
+    if (!matchedRoute) await previewRoute();
+    if (!matchedRoute) return toast("No direct route connects those stations.", true);
+
+    try {
+      const created = await apiFetch("/requests", {
+        method: "POST",
+        body: JSON.stringify({
+          route_id: matchedRoute.id,
+          source_station_id: src.id,
+          destination_station_id: dst.id,
+          passenger_count,
+          travel_date,
+          travel_time,
+        }),
+      });
+      $("confirm").textContent = `Request #${created.id} accepted (${passenger_count} pax on ${matchedRoute.code}). Duplicate window: ${CFG.duplicate_window_minutes} min.`;
+      toast("Request saved to database!");
+      await render();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
 };
 
 // ---------- Demo Loader ----------
-$("demo").onclick = async () => {
-  try {
-    const res = await apiFetch("/demo/load", { method: "POST" });
-    toast(`Loaded ${res.loaded_requests} demo requests (26 VJA, 30 WGL, 80 KRM)`);
-    await render();
-  } catch (err) {
-    toast(err.message);
-  }
-};
+async function handleDemoLoad(btn) {
+  await withBusy(btn, async () => {
+    try {
+      const res = await apiFetch("/demo/load", { method: "POST" });
+      toast(`Loaded ${res.loaded_requests} demo requests (26 VJA, 30 WGL, 80 KRM)`);
+      await render();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+}
+$("demo").onclick = () => handleDemoLoad($("demo"));
+$("demoDepot").onclick = () => handleDemoLoad($("demoDepot"));
 
 // ---------- Passenger Showcase ----------
-$("show").onclick = async () => {
+$("show").onclick = () => withBusy($("show"), async () => {
   try {
     const mine = await apiFetch("/my-requests");
     const waiting = mine.find(r => r.status === "accepted" && !r.allocation_status);
-    if (!waiting) return toast("Submit a waiting request first");
+    if (!waiting) return toast("Submit a waiting request first.", true);
     const res = await apiFetch("/demo/simulate-and-allocate", {
       method: "POST",
       body: JSON.stringify({
@@ -776,11 +1018,36 @@ $("show").onclick = async () => {
     await render();
     $("coming").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (err) {
-    toast(err.message);
+    toast(err.message, true);
+  }
+});
+
+$("refreshUser").onclick = () => render();
+$("toggleUserRoutes").onclick = async () => {
+  const box = $("userRoutesBox");
+  const btn = $("toggleUserRoutes");
+  box.hidden = !box.hidden;
+  btn.textContent = box.hidden ? "Show routes" : "Hide routes";
+  if (!box.hidden) {
+    if (!ROUTES.length && apiOnline) await loadRouteStopMap().catch(() => {});
+    renderRoutesCards("userRoutesBox");
   }
 };
 
-// ---------- Render ----------
+// ---------- Depot Tabs ----------
+$("depotTabs").onclick = e => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  activeDepotTab = btn.dataset.tab;
+  document.querySelectorAll("#depotTabs button").forEach(b => b.classList.toggle("on", b === btn));
+  ["demand", "allocs", "fleet", "segments", "requests"].forEach(t => {
+    const sec = $("tab-" + t);
+    if (sec) sec.hidden = t !== activeDepotTab;
+  });
+  if (apiOnline) renderDepot();
+};
+
+// ---------- Render Passenger ----------
 function barHtml(n) {
   const needed = busesRequired(n);
   const pct = Math.min((n / Math.max(CFG.bus_capacity, 1)) * 100, 100);
@@ -812,25 +1079,70 @@ async function renderPassenger() {
     const canCancel = r.status === "accepted" && !r.allocation_status;
     return `<div class="item">
       <div class="item-head">
-        <b>#${r.id} · ${esc(r.source_name)} to ${esc(r.destination_name)}</b>
+        <b>#${r.id} · ${esc(r.source_name)} → ${esc(r.destination_name)}</b>
         <span class="tag ${badgeClass}">${esc(label)}</span>
       </div>
-      <small>${esc(r.route_code)}${r.travel_date ? " · " + esc(r.travel_date) : ""}${r.travel_time ? " " + esc(r.travel_time) : ""}</small>
-      ${canCancel ? `<div style="margin-top:8px"><button type="button" class="btn-danger" data-cancel="${r.id}">Cancel request</button></div>` : ""}
+      <small>${esc(r.route_code)} · ${r.passenger_count} pax${r.travel_date ? " · " + esc(r.travel_date) : ""}${r.travel_time ? " " + esc(r.travel_time) : ""}</small>
+      ${canCancel ? `<div style="margin-top:8px"><button type="button" class="btn-sm btn-danger" data-cancel="${r.id}">Cancel request</button></div>` : ""}
     </div>`;
   }).join("") || "No requests yet. Submit one to see it here.";
 }
 
-async function renderDepot() {
-  const ov = await apiFetch("/depot/overview");
+// ---------- Render Depot Sub-views ----------
+function renderFleetTable() {
+  const stFilter = $("fleetStatusFilter").value;
+  const q = $("fleetStationFilter").value.trim().toLowerCase();
+  const rows = lastFleet.filter(b =>
+    (!stFilter || b.status === stFilter) &&
+    (!q || b.bus_number.toLowerCase().includes(q) || b.current_station_name.toLowerCase().includes(q))
+  );
+  $("fleetBody").innerHTML = rows.map(b =>
+    `<tr>
+      <td>#${b.id}</td>
+      <td><b>${esc(b.bus_number)}</b></td>
+      <td>${b.capacity} seats</td>
+      <td>${esc(b.current_station_name)}</td>
+      <td><span class="tag ${b.status === "available" ? "sent" : "part"}">${esc(b.status)}</span></td>
+    </tr>`
+  ).join("") || `<tr><td colspan="5">No matching buses found.</td></tr>`;
+}
+
+function renderFilteredRequests() {
+  const ov = lastOverview;
+  if (!ov) return;
+  const q = $("reqSearch").value.trim().toLowerCase();
+  const st = $("reqStatusFilter").value;
+  const rows = ov.requests.filter(r =>
+    (!st || r.status === st) &&
+    (!q || String(r.id).includes(q) || r.person_id.toLowerCase().includes(q) ||
+      r.source_name.toLowerCase().includes(q) || r.destination_name.toLowerCase().includes(q))
+  );
+  $("all").innerHTML = rows.map(r => {
+    const cls = r.status === "assigned" ? "sent" : r.status === "partially_assigned" ? "part" : r.status === "pending" ? "need" : "";
+    return `<div class="item">
+      <b>#${r.id}</b> ${esc(r.person_id)}: ${esc(r.source_name)} → ${esc(r.destination_name)} (${r.passenger_count} pax)
+      · ${esc(r.travel_date || "")} ${esc(r.travel_time || "")}
+      <span class="tag ${cls}">${esc(r.status)}</span>
+    </div>`;
+  }).join("") || `<div class="muted">No requests match your filter.</div>`;
+}
+
+async function renderDepotOverviewAndAllocs() {
+  const [ov, fleet] = await Promise.all([
+    apiFetch("/depot/overview"),
+    apiFetch("/additional-buses"),
+  ]);
+  lastOverview = ov;
+  lastFleet = fleet;
   CFG = { ...CFG, ...ov.config };
+  updateRulesStrip();
   $("bell").hidden = false;
   $("bell").textContent = "🔔 " + ov.alerts.length;
 
   $("banner").innerHTML = ov.alerts.map(a => {
     const actionBtn = a.type === "allocation"
-      ? `<button class="btn" data-auto-assign="${a.allocation_id}">Send ${a.buses_needed} Bus(es)</button>`
-      : `<button class="btn" data-dispatch='${esc(JSON.stringify({route_id:a.route_id,source_station_id:a.source_station_id,destination_station_id:a.destination_station_id}))}'>Evaluate &amp; Send ${a.buses_needed} Bus(es)</button>`;
+      ? `<button class="btn btn-sm" data-auto-assign="${a.allocation_id}">Send ${a.buses_needed} Bus(es)</button>`
+      : `<button class="btn btn-sm" data-dispatch='${esc(JSON.stringify({route_id:a.route_id,source_station_id:a.source_station_id,destination_station_id:a.destination_station_id}))}'>Evaluate &amp; Send ${a.buses_needed} Bus(es)</button>`;
     return `<div class="card alert"><b>🔔 ${esc(a.message)}</b><p>${esc(a.passengers)} passenger(s) affected.</p>${actionBtn}</div>`;
   }).join("");
 
@@ -843,8 +1155,8 @@ async function renderDepot() {
 
   $("routes").innerHTML = ov.demand_groups.map(g => {
     const btn = g.buses_needed > 0
-      ? `<button class="btn" data-dispatch='${esc(JSON.stringify({route_id:g.route_id,source_station_id:g.source_station_id,destination_station_id:g.destination_station_id}))}'>Allocate ${g.buses_needed} Bus(es)</button>`
-      : "";
+      ? `<button class="btn btn-sm" data-dispatch='${esc(JSON.stringify({route_id:g.route_id,source_station_id:g.source_station_id,destination_station_id:g.destination_station_id}))}'>Allocate ${g.buses_needed} Bus(es)</button>`
+      : `<span class="muted">Need ${CFG.minimum_additional_demand - g.waiting_passengers} more</span>`;
     return `<tr>
       <td><b>${esc(g.source_name)} → ${esc(g.destination_name)}</b><br><small>${esc(g.route_code)}</small></td>
       <td>${esc(g.travel_date || "Today")}<br>${esc(g.travel_time || "Live")}</td>
@@ -854,27 +1166,112 @@ async function renderDepot() {
     </tr>`;
   }).join("") || `<tr><td colspan="5">No unallocated demand waiting. Click "Load Demo Data" to populate sample demand.</td></tr>`;
 
-  $("allocs").innerHTML = ov.allocations.map(a => {
+  $("notes").innerHTML = ov.alerts.map(a => `<div class="item">🔔 ${esc(a.message)}</div>`).join("") || "No active alerts.";
+
+  // Allocations table with manual bus picker + segment inspector + mark-served contract check
+  const allocHtmlRows = [];
+  for (const a of ov.allocations) {
     const cls = a.status === "assigned" ? "sent" : a.status === "partially_assigned" ? "part" : "need";
     const needMore = a.additional_bus_required - a.additional_bus_assigned;
-    const btn = needMore > 0
-      ? `<button class="btn" data-auto-assign="${a.id}">Assign ${needMore} Bus(es)</button>`
-      : `<span class="tag sent">Complete</span>`;
-    return `<tr>
+    const availHere = fleet.filter(b => b.status === "available" && b.current_station_id === a.source_station_id && b.capacity >= CFG.bus_capacity);
+    const manualBox = needMore > 0
+      ? (availHere.length
+          ? `<div class="bus-assign-box">
+               <select id="pick-bus-${a.id}">${availHere.map(b => `<option value="${b.id}">${esc(b.bus_number)} (${b.capacity} seats)</option>`).join("")}</select>
+               <button class="btn-sm btn-teal" data-manual-assign="${a.id}">Assign Selected</button>
+             </div>`
+          : `<div class="muted" style="margin-top:4px">No available bus at ${esc(a.source_name)}</div>`)
+      : "";
+    const actionsHtml = `
+      <div class="actions-bar">
+        ${needMore > 0 ? `<button class="btn btn-sm" data-auto-assign="${a.id}">Auto-Assign ${needMore}</button>` : `<span class="tag sent">Complete</span>`}
+        <button class="btn-sm btn-ghost" data-view-segs="${a.id}">${expandedAllocIds.has(a.id) ? "Hide Segments" : "Segments"}</button>
+        <button class="btn-sm btn-ghost" data-mark-served="${a.id}">Mark Served</button>
+      </div>
+      ${manualBox}`;
+
+    allocHtmlRows.push(`<tr>
       <td>#${a.id}</td>
       <td><b>${esc(a.source_name)} → ${esc(a.destination_name)}</b><br><small>${esc(a.route_code)}</small></td>
-      <td>${a.requested_passengers} total<br><small>${a.pending_passengers} pending</small></td>
+      <td>${a.requested_passengers} total<br><small>${a.normal_bus_covered} normal · ${a.pending_passengers} pending</small></td>
       <td>${a.additional_bus_assigned}/${a.additional_bus_required}<br><small>${esc(a.assigned_buses.join(", ") || "—")}</small></td>
       <td><span class="tag ${cls}">${esc(a.status)}</span></td>
-      <td>${btn}</td>
-    </tr>`;
-  }).join("") || `<tr><td colspan="6">No allocations yet. Evaluate demand to create allocations.</td></tr>`;
+      <td>${actionsHtml}</td>
+    </tr>`);
 
-  $("all").innerHTML = ov.requests.map(r =>
-    `<div class="item"><b>#${r.id}</b> ${esc(r.person_id)}: ${esc(r.source_name)} → ${esc(r.destination_name)} (${r.passenger_count} pax) · ${esc(r.travel_date || "")} ${esc(r.travel_time || "")} <span class="tag">${esc(r.status)}</span></div>`
-  ).join("") || "No requests yet.";
+    if (expandedAllocIds.has(a.id)) {
+      allocHtmlRows.push(`<tr class="seg-row"><td colspan="6" id="seg-detail-${a.id}">Loading segments...</td></tr>`);
+    }
+  }
+  $("allocs").innerHTML = allocHtmlRows.join("") || `<tr><td colspan="6">No allocations yet. Evaluate demand to create allocations.</td></tr>`;
 
-  $("notes").innerHTML = ov.alerts.map(a => `<div class="item">🔔 ${esc(a.message)}</div>`).join("") || "No active alerts.";
+  // Populate expanded allocation segment rows
+  for (const allocId of expandedAllocIds) {
+    const cell = $(`seg-detail-${allocId}`);
+    if (!cell) continue;
+    try {
+      const segs = await apiFetch(`/allocations/${allocId}/segments`);
+      cell.innerHTML = segs.length
+        ? `<b>Persisted segments for Allocation #${allocId}:</b> ` + segs.map(s => `${esc(s.from_name)} → ${esc(s.to_name)} (<b>${s.passenger_count} pax</b>)`).join(" · ")
+        : "No segment rows recorded.";
+    } catch (err) {
+      cell.textContent = err.message;
+    }
+  }
+
+  renderFleetTable();
+  renderFilteredRequests();
+}
+
+async function renderDepotSchedules() {
+  const scheds = await apiFetch("/scheduled-buses");
+  $("schedBody").innerHTML = scheds.map(s =>
+    `<tr>
+      <td>#${s.id}</td>
+      <td><b>${esc(s.route_code)}</b></td>
+      <td>${esc(s.departure_station_name)} → ${esc(s.destination_station_name)}</td>
+      <td>${esc(fmtTime(s.departure_at))}</td>
+      <td>${s.min_available_seats} seats</td>
+      <td>${s.segment_count}</td>
+      <td><span class="tag">${esc(s.status)}</span></td>
+    </tr>`
+  ).join("") || `<tr><td colspan="7">No scheduled buses in database.</td></tr>`;
+}
+
+async function renderDepotSegments() {
+  const rid = $("segRouteFilter").value;
+  const data = await apiFetch("/demand/by-segment" + (rid ? `?route_id=${encodeURIComponent(rid)}` : ""));
+  $("segLiveBody").innerHTML = (data.live || []).map(s =>
+    `<tr><td><b>${esc(s.route_code)}</b></td><td>${esc(s.from_name)}</td><td>${esc(s.to_name)}</td><td><b>${s.passenger_count}</b> pax</td></tr>`
+  ).join("") || `<tr><td colspan="4">No live accepted demand segments.</td></tr>`;
+
+  $("segPersistedBody").innerHTML = (data.persisted || []).map(s =>
+    `<tr><td>#${s.allocation_id} (${esc(s.route_code)})</td><td>${s.segment_order}</td><td>${esc(s.from_name)}</td><td>${esc(s.to_name)}</td><td><b>${s.passenger_count}</b> pax</td></tr>`
+  ).join("") || `<tr><td colspan="5">No persisted allocation segments yet. Evaluate demand first.</td></tr>`;
+
+  renderRoutesCards("depotRoutesBox");
+}
+
+async function renderDepotHistory() {
+  const hist = await apiFetch("/service/history");
+  $("historyBody").innerHTML = hist.map(h =>
+    `<tr>
+      <td>#${h.id}</td>
+      <td>#${h.allocation_id}</td>
+      <td>${h.request_id ? "#" + h.request_id : "—"}</td>
+      <td><span class="tag">${esc(h.event_type)}</span></td>
+      <td>${h.passenger_count}</td>
+      <td>${esc(h.notes || "—")}</td>
+      <td>${esc(fmtTime(h.created_at))}</td>
+    </tr>`
+  ).join("") || `<tr><td colspan="7">No service completion records yet (boarding confirmation is pending implementation; mark-served returns 501).</td></tr>`;
+}
+
+async function renderDepot() {
+  await renderDepotOverviewAndAllocs();
+  if (activeDepotTab === "fleet") await renderDepotSchedules();
+  else if (activeDepotTab === "segments") await renderDepotSegments();
+  else if (activeDepotTab === "requests") await renderDepotHistory();
 }
 
 async function render() {
@@ -886,64 +1283,118 @@ async function render() {
   $("userView").hidden = s.role !== "user";
   $("depotView").hidden = s.role !== "depot";
   $("bell").hidden = s.role !== "depot";
+  $("demo").hidden = s.role !== "depot";
 
   try {
     if (s.role === "user") await renderPassenger();
     else await renderDepot();
   } catch (err) {
     if (err.isNetwork) setApiBadge(false, `API Offline (${STATIONS.length} stations cached)`);
-    toast(err.message);
+    toast(err.message, true);
   }
 }
 
-// Delegated clicks
-$("mine").onclick = async e => {
-  const id = e.target.dataset.cancel;
-  if (!id) return;
-  try {
-    await apiFetch(`/requests/${id}/cancel`, { method: "POST" });
-    toast(`Request #${id} cancelled.`);
-    await render();
-  } catch (err) {
-    toast(err.message);
-  }
+// ---------- Delegated Actions ----------
+$("mine").onclick = e => {
+  const btn = e.target.closest("button[data-cancel]");
+  if (!btn) return;
+  withBusy(btn, async () => {
+    try {
+      await apiFetch(`/requests/${btn.dataset.cancel}/cancel`, { method: "POST" });
+      toast(`Request #${btn.dataset.cancel} cancelled.`);
+      await render();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
 };
 
 async function handleDepotAction(e) {
-  const dispatchRaw = e.target.dataset.dispatch;
-  const allocId = e.target.dataset.autoAssign;
-  try {
-    if (dispatchRaw) {
-      const payload = JSON.parse(dispatchRaw);
-      const res = await apiFetch("/depot/dispatch-od", { method: "POST", body: JSON.stringify(payload) });
-      toast(`Dispatched bus(es): ${res.assigned_bus_numbers.join(", ")}${res.shortfall ? ` (shortfall: ${res.shortfall})` : ""}`);
-      await render();
-    } else if (allocId) {
-      const res = await apiFetch(`/allocations/${allocId}/auto-assign`, { method: "POST" });
-      toast(`Assigned bus(es): ${res.assigned_bus_numbers.join(", ")}${res.shortfall ? ` (shortfall: ${res.shortfall})` : ""}`);
-      await render();
-    }
-  } catch (err) {
-    toast(err.message);
+  const btn = e.target.closest("button");
+  if (!btn) return;
+
+  if (btn.dataset.dispatch) {
+    return withBusy(btn, async () => {
+      try {
+        const payload = JSON.parse(btn.dataset.dispatch);
+        const res = await apiFetch("/depot/dispatch-od", { method: "POST", body: JSON.stringify(payload) });
+        toast(`Dispatched bus(es): ${res.assigned_bus_numbers.join(", ")}${res.shortfall ? ` (shortfall: ${res.shortfall})` : ""}`);
+        await render();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+  }
+  if (btn.dataset.autoAssign) {
+    return withBusy(btn, async () => {
+      try {
+        const res = await apiFetch(`/allocations/${btn.dataset.autoAssign}/auto-assign`, { method: "POST" });
+        toast(`Assigned bus(es): ${res.assigned_bus_numbers.join(", ")}${res.shortfall ? ` (shortfall: ${res.shortfall})` : ""}`);
+        await render();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+  }
+  if (btn.dataset.manualAssign) {
+    const allocId = btn.dataset.manualAssign;
+    const sel = $(`pick-bus-${allocId}`);
+    if (!sel || !sel.value) return toast("Select an available bus first.", true);
+    return withBusy(btn, async () => {
+      try {
+        const res = await apiFetch(`/allocations/${allocId}/assign-bus`, {
+          method: "POST",
+          body: JSON.stringify({ additional_bus_id: Number(sel.value) }),
+        });
+        toast(`Assigned bus to Allocation #${allocId} (status: ${res.status}).`);
+        await render();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+  }
+  if (btn.dataset.viewSegs) {
+    const allocId = Number(btn.dataset.viewSegs);
+    if (expandedAllocIds.has(allocId)) expandedAllocIds.delete(allocId);
+    else expandedAllocIds.add(allocId);
+    await renderDepotOverviewAndAllocs();
+    return;
+  }
+  if (btn.dataset.markServed) {
+    return withBusy(btn, async () => {
+      try {
+        await apiFetch(`/allocations/${btn.dataset.markServed}/mark-served`, { method: "POST" });
+        toast("Allocation marked served.");
+        await render();
+      } catch (err) {
+        toast(`API ${err.status || ""}: ${err.message}`, err.status !== 501);
+      }
+    });
   }
 }
 $("banner").onclick = $("routes").onclick = $("allocs").onclick = handleDepotAction;
 
-$("evalAll").onclick = async () => {
+$("evalAll").onclick = () => withBusy($("evalAll"), async () => {
   try {
     const created = await apiFetch("/allocations/evaluate", { method: "POST", body: JSON.stringify({}) });
     toast(`Evaluated demand: ${created.length} new allocation(s) created.`);
     await render();
   } catch (err) {
-    toast(err.message);
+    toast(err.message, true);
   }
-};
+});
 $("refreshDepot").onclick = () => render();
+$("fleetStatusFilter").onchange = renderFleetTable;
+$("fleetStationFilter").oninput = renderFleetTable;
+$("reqSearch").oninput = renderFilteredRequests;
+$("reqStatusFilter").onchange = renderFilteredRequests;
+$("segRouteFilter").onchange = () => { if (apiOnline) renderDepotSegments(); };
 
 function setupForm() {
   $("date").min = day(0);
   $("date").value = day(1);
   $("time").value = "08:00";
+  $("paxCount").value = "1";
   $("fromHint").hidden = $("toHint").hidden = true;
   $("fromErr").hidden = $("toErr").hidden = true;
   $("from").classList.remove("invalid");

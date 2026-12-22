@@ -370,7 +370,21 @@ def demand_by_destination(db: Session = Depends(get_db)):
 
 @router.get("/demand/by-segment")
 def demand_by_segment(route_id: int | None = None, db: Session = Depends(get_db)):
-    return compute_segment_loads(db, route_id=route_id)
+    data = compute_segment_loads(db, route_id=route_id)
+    station_map = {s.id: s.name for s in db.scalars(select(Station)).all()}
+    route_map = {r.id: r.code for r in db.scalars(select(Route)).all()}
+    alloc_route_map = {a.id: a.route_id for a in db.scalars(select(Allocation)).all()}
+    for item in data["live"]:
+        item["route_code"] = route_map.get(item["route_id"], str(item["route_id"]))
+        item["from_name"] = station_map.get(item["from_station_id"], str(item["from_station_id"]))
+        item["to_name"] = station_map.get(item["to_station_id"], str(item["to_station_id"]))
+    for item in data["persisted"]:
+        rid = alloc_route_map.get(item["allocation_id"])
+        item["route_id"] = rid
+        item["route_code"] = route_map.get(rid, str(rid)) if rid is not None else ""
+        item["from_name"] = station_map.get(item["from_station_id"], str(item["from_station_id"]))
+        item["to_name"] = station_map.get(item["to_station_id"], str(item["to_station_id"]))
+    return data
 
 
 @router.post("/demand/evaluate")
@@ -382,7 +396,33 @@ def demand_evaluate(payload: EvaluationIn, db: Session = Depends(get_db)):
 
 @router.get("/scheduled-buses")
 def scheduled_buses(db: Session = Depends(get_db)):
-    return db.scalars(select(ScheduledBus)).all()
+    station_map = {s.id: s.name for s in db.scalars(select(Station)).all()}
+    route_map = {r.id: r.code for r in db.scalars(select(Route)).all()}
+    buses = db.scalars(select(ScheduledBus).order_by(ScheduledBus.departure_at)).all()
+    out = []
+    for b in buses:
+        segs = db.scalars(
+            select(ScheduledBusSegmentCapacity).where(
+                ScheduledBusSegmentCapacity.scheduled_bus_id == b.id
+            )
+        ).all()
+        min_seats = min((s.available_seats for s in segs), default=0)
+        out.append(
+            {
+                "id": b.id,
+                "route_id": b.route_id,
+                "route_code": route_map.get(b.route_id, str(b.route_id)),
+                "departure_station_id": b.departure_station_id,
+                "departure_station_name": station_map.get(b.departure_station_id, str(b.departure_station_id)),
+                "destination_station_id": b.destination_station_id,
+                "destination_station_name": station_map.get(b.destination_station_id, str(b.destination_station_id)),
+                "departure_at": b.departure_at,
+                "status": b.status,
+                "min_available_seats": min_seats,
+                "segment_count": len(segs),
+            }
+        )
+    return out
 
 
 @router.get("/scheduled-buses/availability")
