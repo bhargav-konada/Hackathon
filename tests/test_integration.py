@@ -73,9 +73,20 @@ def test_seeded_stations_and_routes_cover_all_57(client: TestClient):
 
 
 def test_auth_lifecycle(client: TestClient):
-    # Pre-seeded depot account works
+    # Pre-seeded demo accounts work
     res = client.post("/api/v1/auth/login", json={"role": "depot", "identifier": "1001", "password": "Depot@1"})
     assert res.status_code == 200
+    pax = client.post("/api/v1/auth/login", json={"role": "user", "identifier": "9876543210", "password": "Yaswanth@21"})
+    assert pax.status_code == 200
+
+
+def test_file_origin_cors_allowed(client: TestClient):
+    r = client.get("/api/v1/stations?limit=200", headers={"Origin": "null"})
+    assert r.status_code == 200
+    assert r.headers.get("access-control-allow-origin") == "null"
+
+
+def test_auth_signup_and_reset(client: TestClient):
 
     # Signup + duplicate + login + wrong pass + forgot password
     su = client.post(

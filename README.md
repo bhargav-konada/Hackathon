@@ -10,7 +10,7 @@ Integrated FastAPI backend + `smartbus.html` frontend for additional passenger-d
 - **Seeded reference data**:
   - All 57 stations from `smartbus.html` mapped across 8 corridor routes (`R1-HYD-MAA` through `R8-HYD-BLR`).
   - Additional bus fleet stationed across depots (10 at Hyderabad plus regional hubs) and a baseline scheduled bus.
-  - Demo accounts: Passenger `9876543210` / `Pass@1` and Depot `1001` / `Depot@1` (security answer: `school`).
+  - Demo accounts: Passenger `9876543210` / `Yaswanth@21` and Depot `1001` / `Depot@1` (security answer: `school`).
 - **Frontend (`smartbus.html`)**:
   - Wired to live backend APIs for authentication, station/route matching, request submission/cancellation, live demand aggregation, demo loading, demand evaluation, bus allocation, and passenger allocation alerts.
   - Uses the backend's `buses_required(P) = floor(P/50) + (1 if P%50 >= 25 else 0)` rule.

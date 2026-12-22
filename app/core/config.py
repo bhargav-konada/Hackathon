@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     environment: str = "development"
     database_url: str = "sqlite:///./smartbus.db"
     auto_init_db: bool = True
-    cors_origins: str = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:8000,http://localhost:8000"
+    cors_origins: str = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:8000,http://localhost:8000,null"
     bus_capacity: int = 50
     min_additional_demand: int = 25
     duplicate_window_minutes: int = 20

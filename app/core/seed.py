@@ -184,7 +184,7 @@ def seed_database(db: Session) -> None:
     # 6. Default demo accounts (only if missing)
     demo_accounts = [
         ("depot", "1001", "Depot@1", "school"),
-        ("user", "9876543210", "Pass@1", "school"),
+        ("user", "9876543210", "Yaswanth@21", "school"),
     ]
     for role, identifier, password, answer in demo_accounts:
         exists = db.scalar(
