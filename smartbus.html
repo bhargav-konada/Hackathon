@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartBus: Demand-Based Bus Requests</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap");
+:root{--blue:#0b2a5b;--teal:#0f9d94;--orange:#f28c28;--bg:#eef4f8;--ink:#14233b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(135deg,var(--blue),var(--teal) 65%,var(--orange))}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 28px #0b2a5b22;animation:rise .4s}
+#loginForm{width:100%;max-width:380px;text-align:center}
+h1{color:var(--blue)} h2{font-size:1.15rem;color:var(--blue);margin-bottom:12px}
+label{display:block;text-align:left;font-weight:600;font-size:.9rem;margin-top:12px;flex:1}
+input,select{width:100%;padding:11px;margin-top:4px;border:2px solid #d5e0ea;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--teal)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:#e3ebf3;color:var(--blue);font-weight:600;transition:.2s}
+button:hover{filter:brightness(.95);transform:translateY(-1px)}
+.btn{background:var(--orange);color:#1d1206}
+form>.btn{width:100%;margin-top:18px;padding:12px}
+.tabs{display:flex;gap:6px;margin-top:18px}.tabs button{flex:1}
+.tabs .on{background:var(--blue);color:#fff}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 20px;background:var(--blue);color:#fff}
+header b{font-size:1.2rem}#who{margin-right:auto;opacity:.85}
+main{max-width:1000px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){#userView{grid-template-columns:1fr 1fr;align-items:start}}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row label{min-width:90px}
+.hint{margin-top:6px;background:#fff1df;color:#8a4a06}
+#preview{margin-top:14px}
+.bar{height:10px;background:#e3ebf3;border-radius:9px;overflow:hidden;min-width:110px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .6s}
+.bar i.hot{background:var(--orange)}
+#confirm{margin-top:10px;color:#08736c;font-weight:600}
+.item{border-left:5px solid var(--teal);background:var(--bg);padding:10px 12px;border-radius:8px;margin-bottom:8px}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.8rem;font-weight:700;background:#e3ebf3}
+.tag.need{background:#ffe2c2;color:#8a4a06}.tag.sent{background:#d4f3ef;color:#08645e}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stats .card{border-top:5px solid var(--teal)}.stats b{display:block;font-size:2rem;color:var(--blue)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e3ebf3}
+#toasts{position:fixed;right:14px;bottom:14px;left:14px;display:grid;justify-items:end;gap:8px;pointer-events:none}
+.toast{background:var(--blue);color:#fff;padding:12px 16px;border-radius:12px;border-left:6px solid var(--orange);max-width:360px;animation:rise .3s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#banner{display:grid;gap:10px}#banner:empty{display:none}.alert{border-left:8px solid var(--orange);background:#fff6ea}.alert p{margin:6px 0 10px}
+#bell{background:var(--orange);color:#1d1206;padding:4px 12px;border-radius:20px;font-weight:700}
+body{font-family:Outfit,"Segoe UI",sans-serif;background:linear-gradient(180deg,#dcebf7,#f4f8fb 420px) fixed}
+#login{background:radial-gradient(circle at 80% 15%,#f28c2899,transparent 35%),linear-gradient(160deg,#061a3d,#0b2a5b 45%,#0f9d94);position:relative;overflow:hidden}
+#login::before{content:"";position:absolute;bottom:0;left:0;right:0;height:64px;background:repeating-linear-gradient(90deg,#fff 0 40px,transparent 40px 80px) center/100% 5px no-repeat,#17213a}
+#login::after{content:"🚌";position:absolute;bottom:22px;font-size:54px;animation:drive 9s linear infinite}
+@keyframes drive{from{left:100%}to{left:-80px}}
+#loginForm{position:relative;z-index:1;background:#fffffff2;border-radius:28px;padding:32px 26px;box-shadow:0 30px 60px #0006}
+h1{font-size:2.4rem;font-weight:800}
+header{background:linear-gradient(90deg,#061a3d,#0b2a5b,#0f766e);box-shadow:0 4px 18px #0b2a5b55;position:sticky;top:0;z-index:5}
+.card{border:1px solid #dbe6f0}
+.btn{background:linear-gradient(90deg,#ffb04a,#f28c28);box-shadow:0 8px 18px #f28c2855}
+input:focus,select:focus{box-shadow:0 0 0 4px #0f9d9430}
+.sugg{display:grid;gap:4px;margin-top:4px}.sugg button{text-align:left;background:#eef7f7;padding:10px 12px}
+#login{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;align-items:center;gap:48px;padding:32px 16px 96px}
+.pitch{position:relative;z-index:1;color:#fff;max-width:440px}
+.pitch h2{color:#fff;font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;font-weight:800}
+.pitch p{opacity:.9;font-size:1.1rem}
+.pitch ol{margin:18px 0 0 20px;line-height:2;font-weight:600}.pitch li::marker{color:#ffb04a}
+.hero{grid-column:1/-1;color:#fff;border-radius:22px;padding:28px 24px;background:radial-gradient(circle at 90% 20%,#f28c28aa,transparent 40%),linear-gradient(120deg,#0b2a5b,#0f766e)}
+.hero h2{color:#fff;font-size:1.8rem;margin:0}
+.card{border-radius:22px;box-shadow:0 2px 4px #0b2a5b0d,0 16px 40px #0b2a5b17}
+input,select{min-height:48px;border-radius:12px;background:#f7fafc}
+.btn{border-radius:14px;font-weight:800;min-height:46px}
+#mine .item{border:2px dashed #b9cfe0;border-left:8px solid var(--orange);background:#fff;border-radius:14px}
+.stats .card{border-top:0;background:linear-gradient(145deg,#fff,#eaf6f5)}
+.stats b{font-size:2.6rem;font-weight:800}
+th{background:#eef4f9;color:var(--blue)}tbody tr:hover{background:#f5fafc}
+.bar{height:12px}
+.alert{background:linear-gradient(90deg,#fff1df,#fff)}
+#coming{grid-column:1/-1}#coming:empty{display:none}
+#coming .card{background:#e6f7f4;border:2px solid var(--teal);text-align:center}#coming h2{font-size:1.6rem}
+.road{position:relative;height:52px;margin-top:8px;border-bottom:5px dashed var(--blue);overflow:hidden}
+.road span{position:absolute;font-size:38px;animation:drive 5s linear infinite}
+#show{margin-top:12px;width:100%}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="pitch">
+    <h2>Buses that go where people are waiting</h2>
+    <p>Tell your depot where you need to go. When enough people ask, a bus is sent.</p>
+    <ol><li>Request your route</li><li>The depot sees the demand</li><li>A bus is sent</li></ol>
+  </div>
+  <form class="card" id="loginForm" novalidate>
+    <h1>🚌 SmartBus</h1>
+    <p>Your route. Your demand. Your bus.</p>
+    <div class="tabs">
+      <button type="button" class="on" data-role="user">Passenger Login</button>
+      <button type="button" data-role="depot">Depot Login</button>
+    </div>
+    <h2 id="formTitle" style="margin:16px 0 0">Log in</h2>
+    <label><span id="idLabel">Mobile number</span><input id="userId" inputmode="numeric" maxlength="10" autocomplete="username"></label>
+    <label id="answerBox" hidden>Security answer: name of your first school<input id="answer" autocomplete="off"></label>
+    <label><span id="passLabel">Password</span><input id="pass" type="password" autocomplete="off"></label>
+    <label id="pass2Box" hidden>Confirm password<input id="pass2" type="password" autocomplete="off"></label>
+    <small id="rule" hidden>At least 6 characters, with 1 number and 1 special character (like @ # $ !)</small>
+    <button class="btn" id="go">Log in</button>
+    <div class="row" style="justify-content:center;margin-top:12px">
+      <button type="button" id="toSignup">Create account</button>
+      <button type="button" id="toForgot">Forgot password?</button>
+      <button type="button" id="toLogin" hidden>Back to login</button>
+    </div>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <b>🚌 SmartBus</b><span id="who"></span>
+    <span id="bell" hidden></span>
+    <button id="demo">Load Demo Data</button>
+    <button id="logout">Log out</button>
+  </header>
+
+  <main id="userView" hidden>
+    <div class="hero"><h2>Plan your next ride</h2><p>Choose your stops, date and time. We tell the depot.</p></div>
+    <div id="coming" role="status"></div>
+    <form class="card" id="reqForm" novalidate>
+      <h2>🎫 Where are you going?</h2>
+      
+      <label>Source<input id="from" autocomplete="off" placeholder="Type a source, e.g. Hyd"><div class="sugg" id="fromSugg"></div></label>
+      <button type="button" class="hint" id="fromHint" hidden></button>
+      <label>Destination<input id="to" autocomplete="off" placeholder="Type a destination, e.g. Vij"><div class="sugg" id="toSugg"></div></label>
+      <button type="button" class="hint" id="toHint" hidden></button>
+      <div class="row">
+        <label>Date<input id="date" type="date"></label>
+        <label>Time<input id="time" type="time"></label>
+        
+      </div>
+      <div id="preview"></div>
+      <button class="btn">Submit Request</button>
+      <p id="confirm" role="status"></p>
+    </form>
+    <div class="card"><h2>🧾 My Requests</h2><div id="mine"></div><button id="show">▶ Showcase: allocate my bus</button></div>
+  </main>
+
+  <main id="depotView" hidden>
+    <div class="hero"><h2>Depot control room</h2><p>Live passenger demand, route by route.</p></div>
+    <div id="banner" role="alert"></div>
+    <div class="stats" id="stats"></div>
+    <div class="card scroll"><h2>🗺️ Route demand</h2>
+      <table><thead><tr><th>Route</th><th>Departure</th><th>Requests</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="routes"></tbody></table>
+    </div>
+    <div class="card scroll"><h2>👥 Passenger requests</h2><div id="all" style="max-height:260px;overflow:auto"></div></div>
+    <div class="card"><h2>🔔 Notifications</h2><div id="notes"></div></div>
+  </main>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<script>
+const STATIONS = ["Visakhapatnam","Anakapalli","Gajuwaka","Pendurthi","Bheemunipatnam","Anandapuram","Madhurawada","Simhachalam","Sabbavaram","Kothavalasa","Tagarapuvalasa","Padmanabham","Parawada","Atchutapuram","Yelamanchili","Nakkapalli","Payakaraopeta","S. Rayavaram","Chodavaram","K. Kotapadu","Devarapalli","Madugula","Narsipatnam","Paderu","Araku Valley","Vizianagaram","Bhogapuram","Srikakulam","Tuni","Amaravati","Eluru","Ongole","Kadapa","Chittoor","Machilipatnam","Bhimavaram","Hyderabad","Secunderabad","Vijayawada","Warangal","Karimnagar","Nizamabad","Khammam","Nalgonda","Mahabubnagar","Adilabad","Siddipet","Suryapet","Guntur","Tirupati","Kurnool","Nellore","Rajahmundry","Kakinada","Anantapur","Bengaluru","Chennai"];
+const $ = id => document.getElementById(id);
+const KEY = "smartbus2";
+const load = () => {
+  const d = JSON.parse(localStorage.getItem(KEY)) || { requests: [], notes: [], flags: {} };
+  d.requests.forEach(r => {
+    if (r.sent || r.expired || Date.now() - r.at < 40 * 60000) return;
+    r.expired = true;
+  });
+  d.requests.filter(r => r.expired).forEach(r => {
+    const key = keyOf(r), time = slot(r.time);
+    if (waiting(d, key) >= 25) return;
+    delete d.flags[key];
+    d.notes = d.notes.filter(n => !(n.includes(`${r.from} to ${r.to}`) && n.includes(time)));
+  });
+  return d;
+};
+const save = d => localStorage.setItem(KEY, JSON.stringify(d));
+const session = () => JSON.parse(sessionStorage.getItem(KEY));
+const slot = t => t.slice(0, 2) + ":00";
+const keyOf = r => [r.from, r.to, r.date, slot(r.time)].join("|");
+const sum = list => list.reduce((s, r) => s + r.seats, 0);
+const waiting = (d, key) => sum(d.requests.filter(r => !r.sent && !r.expired && keyOf(r) === key));
+const bar = n => `<div class="bar"><i class="${n >= 25 ? "hot" : ""}" style="width:${Math.min(n * 2, 100)}%"></i></div><small>${n > 50 ? `${n} booked, ${Math.ceil(n / 50)} buses needed` : `${n}/50 booked, ${50 - n} seats left`}</small>`;
+const day = offset => { const t = new Date(Date.now() + offset * 864e5); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+let role = "user";
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  $("toasts").append(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
+// Login
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  role = b.dataset.role;
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("idLabel").textContent = role === "user" ? "Mobile number" : "Depot ID";
+  setMode("login");
+});
+// Accounts (kept in this browser only)
+const USERS = "smartbusUsers";
+const users = () => JSON.parse(localStorage.getItem(USERS)) || {};
+const scramble = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(16); };
+const strong = p => p.length >= 6 && /\d/.test(p) && /[^A-Za-z0-9\s]/.test(p);
+let mode = "login";
+function setMode(m) {
+  mode = m;
+  $("loginForm").reset();
+  const title = { login: "Log in", signup: "Create account", forgot: "Reset password" }[m];
+  $("formTitle").textContent = $("go").textContent = title;
+  $("passLabel").textContent = m === "forgot" ? "New password" : "Password";
+  $("answerBox").hidden = $("pass2Box").hidden = $("rule").hidden = m === "login";
+  $("toSignup").hidden = $("toForgot").hidden = m !== "login";
+  $("toLogin").hidden = m === "login";
+  $("userId").maxLength = role === "user" ? 10 : 6;
+}
+$("toSignup").onclick = () => setMode("signup");
+$("toForgot").onclick = () => setMode("forgot");
+$("toLogin").onclick = () => setMode("login");
+
+$("loginForm").onsubmit = e => {
+  e.preventDefault();
+  const id = $("userId").value.trim(), pass = $("pass").value;
+  if (role === "user" && !/^[6-9]\d{9}$/.test(id)) return toast("Enter a valid 10-digit mobile number");
+  if (role === "depot" && !/^\d{3,6}$/.test(id)) return toast("Depot ID must be 3 to 6 digits");
+  const all = users(), key = role + ":" + id, user = all[key];
+  if (mode === "login") {
+    if (!user) return toast("No account found. Please create an account.");
+    if (user.pass !== scramble(pass)) return toast("Wrong password");
+  } else {
+    const answer = scramble($("answer").value.trim().toLowerCase());
+    if (mode === "signup" && user) return toast("Account already exists. Please log in.");
+    if (mode === "forgot" && !user) return toast("No account found for this ID");
+    if (!$("answer").value.trim()) return toast("Enter the security answer");
+    if (mode === "forgot" && user.answer !== answer) return toast("Security answer is wrong");
+    if (!strong(pass)) return toast("Password needs 6+ characters, 1 number and 1 special character");
+    if (pass !== $("pass2").value) return toast("Passwords do not match");
+    all[key] = { pass: scramble(pass), answer };
+    localStorage.setItem(USERS, JSON.stringify(all));
+    toast(mode === "signup" ? "Account created. Please log in." : "Password changed. Please log in.");
+    return setMode("login");
+  }
+  sessionStorage.setItem(KEY, JSON.stringify({ role, id }));
+  setMode("login"); render();
+  if (role === "depot" && !document.querySelector("#banner .alert")) $("demo").click();
+  const waitingAlerts = document.querySelectorAll("#banner .alert").length;
+  if (role === "depot" && waitingAlerts) toast("🔔 This route is crowded. Send a bus to that route.");
+};
+$("logout").onclick = () => { sessionStorage.removeItem(KEY); $("reqForm").reset(); setup(); render();
+setInterval(render, 15000); };
+
+// Spelling correction
+function distance(a, b) {
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1]));
+    row = next;
+  }
+  return row[b.length];
+}
+const exact = v => STATIONS.find(s => s.toLowerCase() === v.trim().toLowerCase());
+["from", "to"].forEach(id => $(id).oninput = () => {
+  const v = $(id).value.trim().toLowerCase(), hint = $(id + "Hint");
+  const [best, score] = STATIONS.map(s => [s, distance(v, s.toLowerCase())]).sort((a, b) => a[1] - b[1])[0];
+  hint.hidden = !!exact(v) || v.length < 3 || score > Math.max(2, v.length / 4);
+  hint.textContent = `Did you mean ${best}?`;
+  hint.onclick = () => { $(id).value = best; hint.hidden = true; preview(); };
+});
+
+const formRoute = () => ({ from: exact($("from").value), to: exact($("to").value), date: $("date").value, time: $("time").value });
+function preview() {
+  const r = formRoute();
+  $("preview").innerHTML = "";
+}
+$("reqForm").addEventListener("input", preview);
+
+// Demand alerts
+function addRequest(d, r) {
+  r.at ||= Date.now();
+  d.requests.push(r);
+  const key = keyOf(r), total = waiting(d, key), flag = d.flags[key] || 0;
+  if (total >= 25 && flag < 1) {
+    d.notes.unshift(`Allocate a bus to route ${r.from} to ${r.to}: 25+ requests at ${slot(r.time)} on ${r.date}`);
+    d.flags[key] = 1;
+  }
+  if (total > 50 && flag < 2) {
+    d.notes.unshift(`Over 50 requests on ${r.from} to ${r.to} at ${slot(r.time)}: add an extra bus`);
+    d.flags[key] = 2;
+  }
+}
+
+$("reqForm").onsubmit = e => {
+  e.preventDefault();
+  const r = formRoute(), seats = 1;
+  if (!r.from || !r.to) return toast("Choose stations from the list");
+  if (r.from === r.to) return toast("Source and destination must be different");
+  if (!r.date || r.date < day(0) || new Date(`${r.date}T${r.time}`) < new Date()) return toast("Choose a future date and time");
+  const d = load();
+  const last = d.requests.filter(x => x.user === session().id).pop();
+  if (last) {
+    const mins = Math.ceil((last.at + 40 * 60000 - Date.now()) / 60000);
+    if (mins > 0) return toast(`Your request is valid for ${mins} more min. Send again after that.`);
+    if (last.sent && r.to === last.to) return toast("Choose a different destination this time");
+  }
+  addRequest(d, { ...r, seats, user: session().id, sent: false, at: Date.now() });
+  save(d); render();
+  $("confirm").textContent = "Request sent. Your seat is noted. You can request another destination after 40 minutes.";
+  toast("Request sent");
+};
+
+$("demo").onclick = () => {
+  const d = load();
+  d.requests = d.requests.filter(x => !x.user.startsWith("demo"));
+  d.notes = [];
+  [["Vijayawada", 26], ["Warangal", 30], ["Karimnagar", 80]].forEach(([to, count]) => {
+    const r = { from: "Hyderabad", to, date: day(1), time: "08:00" };
+    delete d.flags[keyOf(r)];
+    for (let i = 1; i <= count; i++) addRequest(d, { ...r, seats: 1, user: `demo-${to}-${i}`, sent: false });
+  });
+  save(d); render(); toast("Demo loaded: 26, 30 and 80 requests");
+};
+
+function sendBus(key) {
+  const d = load(), total = waiting(d, key), buses = Math.ceil(total / 50);
+  if (!total) return;
+  d.requests.forEach(r => { if (!r.expired && keyOf(r) === key) r.sent = true; });
+  delete d.flags[key];
+  const [from, to, , time] = key.split("|");
+  d.notes = d.notes.filter(n => !(n.includes(`${from} to ${to}`) && n.includes(time)));
+  save(d); render();
+}
+
+function render() {
+  const s = session(), d = load();
+  $("login").hidden = !!s; $("app").hidden = !s;
+  if (!s) return;
+  $("who").textContent = (s.role === "user" ? "Passenger " : "Depot ") + s.id;
+  $("userView").hidden = s.role !== "user";
+  $("depotView").hidden = s.role !== "depot";
+
+  const came = d.requests.filter(r => r.user === s.id && r.sent).pop();
+  $("coming").innerHTML = came ? `<div class="card"><h2>✅ Bus is allocated</h2><p>Please wait at <b>${came.from}</b>. Your bus to <b>${came.to}</b> is coming.</p><div class="road"><span>🚌</span></div></div>` : "";
+  $("mine").innerHTML = d.requests.filter(r => r.user === s.id).reverse().map(r =>
+    `<div class="item"><b>${r.from} to ${r.to}</b><br>${r.date}, ${r.time}<br><span class="tag ${r.sent ? "sent" : ""}">${r.sent ? "Bus Sent" : r.expired ? "Cancelled (40 min over)" : "Waiting"}</span>${r.sent ? `<p><b>Depot: your bus is allocated. Please wait at ${r.from} and come fast.</b></p>` : ""}</div>`).join("") || "No requests yet. Submit one to see it here.";
+  preview();
+
+  const live = d.requests.filter(r => !r.expired);
+  const groups = {};
+  live.forEach(r => (groups[keyOf(r) + "|" + (r.sent ? 1 : 0)] ||= []).push(r));
+  const rows = Object.values(groups).map(list => ({ ...list[0], total: sum(list) }));
+  const need = rows.filter(r => !r.sent && r.total >= 25);
+  $("bell").hidden = s.role !== "depot";
+  $("bell").textContent = "🔔 " + need.length;
+  $("banner").innerHTML = need.map(r =>
+    `<div class="card alert"><b>🔔 This route is crowded: ${r.from} to ${r.to} (${r.total} passengers)</b><p>${r.date} at ${slot(r.time)}. Send ${Math.ceil(r.total / 50)} bus(es) to this route.</p><button class="btn" data-key="${keyOf(r)}">Send ${r.total > 50 ? Math.ceil(r.total / 50) + " Buses" : "Bus"}</button></div>`).join("");
+  $("stats").innerHTML = [["Total requests", live.length], ["Waiting passengers", sum(live.filter(r => !r.sent))], ["Routes needing a bus", need.length]]
+    .map(([t, n]) => `<div class="card">${t}<b>${n}</b></div>`).join("");
+  $("routes").innerHTML = rows.sort((a, b) => a.sent - b.sent || b.total - a.total).map(r => {
+    const state = r.sent ? "Bus Sent" : r.total >= 25 ? "Bus Needed" : "Waiting";
+    return `<tr><td>${r.from} to ${r.to}</td><td>${r.date}<br>${slot(r.time)}</td><td>${bar(r.total)}</td>
+      <td><span class="tag ${r.sent ? "sent" : r.total >= 25 ? "need" : ""}">${state}</span></td>
+      <td>${state === "Bus Needed" ? `<button class="btn" data-key="${keyOf(r)}">Allocate ${r.total > 50 ? Math.ceil(r.total / 50) + " Buses" : "Bus"}</button>` : ""}</td></tr>`;
+  }).join("") || `<tr><td colspan="5">No requests yet. Load demo data to start.</td></tr>`;
+  $("all").innerHTML = live.slice().reverse().map(r =>
+    `<div class="item">${r.user}: ${r.from} to ${r.to}, ${r.date} ${r.time} (${r.sent ? "Bus Sent" : "Waiting"})</div>`).join("") || "No requests yet.";
+  $("notes").innerHTML = d.notes.map(n => `<div class="item">${n}</div>`).join("") || "No alerts yet.";
+}
+
+$("banner").onclick = $("routes").onclick = e => { if (e.target.dataset.key) sendBus(e.target.dataset.key); };
+
+$("show").onclick = () => {
+  const r = load().requests.filter(x => x.user === session().id && !x.sent && !x.expired).pop();
+  if (!r) return toast("Submit a request first");
+  sendBus(keyOf(r));
+  $("coming").scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+// Live updates from other tabs
+window.addEventListener("storage", e => {
+  if (e.key !== KEY) return;
+  const before = JSON.parse(e.oldValue), old = before?.notes.length || 0, d = load();
+  const mySent = list => list.filter(r => r.user === session()?.id && r.sent).length;
+  if (session()?.role === "user" && mySent(d.requests) > mySent(before?.requests || [])) toast("🚌 Depot: your bus is allocated. Please wait and come fast.");
+  render();
+  if (session()?.role === "depot" && d.notes.length > old) toast(d.notes[0]);
+});
+
+function setup() {
+  $("date").min = day(0); $("date").value = day(1); $("time").value = "08:00";
+  $("fromHint").hidden = $("toHint").hidden = true;
+  $("confirm").textContent = "";
+}
+setup(); render();
+
+// Station suggestions
+["from", "to"].forEach(id => {
+  const input = $(id), box = $(id + "Sugg");
+  const show = () => {
+    const v = input.value.trim().toLowerCase(), other = exact($(id === "from" ? "to" : "from").value);
+    const list = exact(v) ? [] : STATIONS.filter(n => n !== other && n.toLowerCase().includes(v))
+      .sort((a, b) => b.toLowerCase().startsWith(v) - a.toLowerCase().startsWith(v)).slice(0, 5);
+    box.innerHTML = list.map(n => `<button type="button">📍 ${n}</button>`).join("");
+  };
+  input.addEventListener("focus", show);
+  input.addEventListener("input", show);
+  input.addEventListener("blur", () => setTimeout(() => box.innerHTML = "", 150));
+  box.onpointerdown = e => e.preventDefault();
+  box.onclick = e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    input.value = b.textContent.slice(3);
+    box.innerHTML = ""; $(id + "Hint").hidden = true; preview();
+  };
+});
+</script>
+</body>
+</html>
