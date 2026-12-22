@@ -1,57 +1,64 @@
-# Additional Bus Demand Allocation Backend
+# SmartBus — Additional Bus Demand Allocation
 
-FastAPI and PostgreSQL backend for additional passenger-demand evaluation and bus allocation. It is not a ticket-booking system.
+Integrated FastAPI backend + `smartbus.html` frontend for additional passenger-demand evaluation and bus allocation. It is not a ticket-booking system.
 
-## Database design decision
-You clarified that no database exists and asked me to create one. This project therefore contains a **new proposed PostgreSQL schema** in `sql/001_schema.sql`, with matching SQLAlchemy models in `app/models/entities.py`. This schema is based on your requirements, not on an existing database contract. Review it before production deployment.
+## What is integrated
+- **Single-server full stack**: `app/main.py` serves `smartbus.html` at `/` and exposes the REST API under `/api/v1` (Swagger at `/docs`, health at `/health`).
+- **Database support**:
+  - **PostgreSQL** DDL is provided in `sql/001_schema.sql` (matching `app/models/entities.py`), with PostgreSQL advisory locks (`pg_advisory_xact_lock`), `clock_timestamp()` duplicate checks, and partial unique index `uq_active_bus_assignment`.
+  - **SQLite fallback** works out of the box for local development/testing when `DATABASE_URL` is not set (defaults to `sqlite:///./smartbus.db`), with foreign keys enabled, partial unique index (`sqlite_where`), and automatic idempotent seeding on startup (`app/core/seed.py`).
+- **Seeded reference data**:
+  - All 57 stations from `smartbus.html` mapped across 8 corridor routes (`R1-HYD-MAA` through `R8-HYD-BLR`).
+  - Additional bus fleet stationed across depots (10 at Hyderabad plus regional hubs) and a baseline scheduled bus.
+  - Demo accounts: Passenger `9876543210` / `Pass@1` and Depot `1001` / `Depot@1` (security answer: `school`).
+- **Frontend (`smartbus.html`)**:
+  - Wired to live backend APIs for authentication, station/route matching, request submission/cancellation, live demand aggregation, demo loading, demand evaluation, bus allocation, and passenger allocation alerts.
+  - Uses the backend's `buses_required(P) = floor(P/50) + (1 if P%50 >= 25 else 0)` rule.
 
 ## Structure
-`app/main.py` application entry point; `core/` settings and DB; `models/` SQLAlchemy tables; `schemas/` Pydantic inputs; `api/` routes; `services/` workflows; `algorithms/` demand/segment logic; `sql/` PostgreSQL DDL; `tests/` tests.
+`app/main.py` application entry point & UI serving; `app/core/` settings, DB, security & seeding; `app/models/` SQLAlchemy tables; `app/schemas/` Pydantic inputs; `app/api/` routes; `app/services/` workflows; `app/algorithms/` demand/segment logic; `sql/001_schema.sql` PostgreSQL DDL; `smartbus.html` integrated UI; `tests/` unit & integration tests.
 
-## Install and run
+## Quick Start (local dev with SQLite)
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+Open:
+- UI: `http://127.0.0.1:8000`
+- Swagger: `http://127.0.0.1:8000/docs`
+- Health: `http://127.0.0.1:8000/health`
+
+## Quick Start (PostgreSQL)
 Requires Python 3.11+ and PostgreSQL 14+.
 ```bash
 createdb bus_demand
 cp .env.example .env
-# Edit DATABASE_URL in .env
-python -m venv .venv
-source .venv/bin/activate
+# Edit DATABASE_URL in .env to point to PostgreSQL
 pip install -r requirements.txt
 psql "$DATABASE_URL" -f sql/001_schema.sql
 uvicorn app.main:app --reload
 ```
-Swagger: `http://127.0.0.1:8000/docs`.
 
-## Identity and security
-Passenger endpoints currently use `X-Person-ID` as a development integration placeholder. It is not authentication. Before production, replace it with a verified JWT/OIDC/session identity. Never trust a passenger ID supplied by an untrusted browser. Protect operator endpoints with role-based authorization, use TLS, secrets management, backups and restricted CORS.
-
-## Business rules implemented in the starter
-- Duplicate detection uses a PostgreSQL transaction-scoped advisory lock keyed by person and OD, and checks the last accepted request against the 20-minute window.
-- Bus count uses `floor(P/50) + (1 if P%50 >= 25 else 0)`.
-- OD directions are separate and route-stop order comes from PostgreSQL.
-- Allocation evaluation is serialized with a PostgreSQL advisory transaction lock.
-- Bus assignment uses row locks and a partial unique index to prevent an additional bus having two active assignments.
-- Segment records are generated for each route segment traversed by the OD pair.
-- Assignment does not mark passengers served.
-
-## API
-See `API_CONTRACT.md` and `/docs`. Passenger request endpoints require `X-Person-ID`.
-- Health/config: `GET /health`, `GET /api/v1/config`
-- Stations/routes: `GET /api/v1/stations`, `/stations/{id}`, `/routes`, `/routes/{id}`, `/routes/{id}/stops`
-- Requests: `POST /api/v1/requests`, `GET /api/v1/requests`, `GET /api/v1/requests/{id}`, `POST /api/v1/requests/{id}/cancel`
+## API overview (`/api/v1`)
+Passenger request endpoints require `X-Person-ID` (development placeholder only).
+- Health/config: `GET /health`, `GET /api/info`, `GET /api/v1/config`
+- Auth: `POST /api/v1/auth/signup`, `/auth/login`, `/auth/forgot-password`
+- Stations/routes: `GET /api/v1/stations`, `/stations/{id}`, `/routes`, `/routes/match`, `/routes/{id}`, `/routes/{id}/stops`
+- Requests: `POST /api/v1/requests`, `GET /api/v1/requests`, `GET /api/v1/my-requests`, `GET /api/v1/requests/{id}`, `POST /api/v1/requests/{id}/cancel`
 - Demand: `GET /api/v1/demand/summary`, `/by-route`, `/by-destination`, `/by-segment`, `POST /api/v1/demand/evaluate`
 - Buses: `GET /api/v1/scheduled-buses`, `/scheduled-buses/availability`, `/additional-buses`
-- Allocations: `GET /api/v1/allocations`, `/allocations/{id}`, `POST /api/v1/allocations/evaluate`, `POST /api/v1/allocations/{id}/assign-bus`, `POST /api/v1/allocations/{id}/mark-served`
+- Allocations: `GET /api/v1/allocations`, `/allocations/{id}`, `/allocations/{id}/segments`, `POST /api/v1/allocations/evaluate`, `/allocations/{id}/assign-bus`, `/allocations/{id}/auto-assign`, `/allocations/{id}/mark-served` (501 per contract)
+- Depot & Demo: `GET /api/v1/depot/overview`, `POST /api/v1/depot/dispatch-od`, `POST /api/v1/demo/load`, `POST /api/v1/demo/simulate-and-allocate`
 - History: `GET /api/v1/service/history`
 
 ## Tests
 ```bash
 pytest -q
 ```
-Set `TEST_DATABASE_URL` to a separate PostgreSQL test database to enable the PostgreSQL connectivity test. SQLite is not used.
-
-## Four-person GitHub collaboration
-Use feature branches and pull requests. Suggested ownership: schema/migrations; models/repositories; services/algorithms; API/tests/docs. Give each developer an individual least-privilege DB account or use a secrets manager. Keep the database private and access it through VPN/private networking or a controlled bastion. GitHub does not host PostgreSQL. Never commit `.env`.
+Set `TEST_DATABASE_URL` to a separate PostgreSQL test database to also run `tests/test_postgres_integration.py`.
 
 ## Production hardening still required
-This is a generated starter and has not been run against your PostgreSQL server. Before live dispatch, complete and integration-test: segment-by-segment normal-bus matching (including route coverage and departure station), atomic reservation of scheduled capacity, partial request service/cancellation accounting, idempotent evaluation-run tracking, destination-extension policy across nested destinations, operator authorization, and service completion/boarding confirmation. The `mark-served` endpoint intentionally returns 501 rather than falsely marking allocated demand as served. Run concurrency tests on PostgreSQL before describing the system as production-ready.
+Before live dispatch, replace `X-Person-ID` with verified JWT/OIDC session auth, enforce role-based authorization on operator/depot endpoints, add TLS and secrets management, implement atomic scheduled-bus capacity reservation, and complete per-trip boarding confirmation for `mark-served` (currently returns 501 per `API_CONTRACT.md`).

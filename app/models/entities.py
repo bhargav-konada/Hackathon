@@ -1,7 +1,31 @@
 from datetime import datetime
-from sqlalchemy import String, Integer, Boolean, DateTime, ForeignKey, UniqueConstraint, CheckConstraint, Index, Text, func, text
+from sqlalchemy import (
+    String,
+    Integer,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    UniqueConstraint,
+    CheckConstraint,
+    Index,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
+
+
+class UserAccount(Base):
+    __tablename__ = "user_accounts"
+    __table_args__ = (UniqueConstraint("role", "identifier"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    role: Mapped[str] = mapped_column(String(16), index=True)  # "user" or "depot"
+    identifier: Mapped[str] = mapped_column(String(64), index=True)
+    password_hash: Mapped[str] = mapped_column(String(256))
+    security_answer_hash: Mapped[str] = mapped_column(String(256))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
 
 class Station(Base):
     __tablename__ = "stations"
@@ -10,12 +34,14 @@ class Station(Base):
     name: Mapped[str] = mapped_column(String(160))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
+
 class Route(Base):
     __tablename__ = "routes"
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(String(40), unique=True)
     name: Mapped[str] = mapped_column(String(160))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
 
 class RouteStop(Base):
     __tablename__ = "route_stops"
@@ -26,11 +52,13 @@ class RouteStop(Base):
     stop_order: Mapped[int] = mapped_column(Integer)
     distance_from_start_km: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
+
 class SystemParameter(Base):
     __tablename__ = "system_parameters"
     key: Mapped[str] = mapped_column(String(100), primary_key=True)
     value: Mapped[str] = mapped_column(String(300))
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+
 
 class PassengerRequest(Base):
     __tablename__ = "passenger_requests"
@@ -45,9 +73,12 @@ class PassengerRequest(Base):
     source_station_id: Mapped[int] = mapped_column(ForeignKey("stations.id"))
     destination_station_id: Mapped[int] = mapped_column(ForeignKey("stations.id"))
     passenger_count: Mapped[int] = mapped_column(Integer, default=1)
+    travel_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    travel_time: Mapped[str | None] = mapped_column(String(5), nullable=True)
     status: Mapped[str] = mapped_column(String(24), default="accepted", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
 
 class ScheduledBus(Base):
     __tablename__ = "scheduled_buses"
@@ -58,6 +89,7 @@ class ScheduledBus(Base):
     departure_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     status: Mapped[str] = mapped_column(String(24), default="scheduled")
 
+
 class ScheduledBusSegmentCapacity(Base):
     __tablename__ = "scheduled_bus_segment_capacity"
     __table_args__ = (UniqueConstraint("scheduled_bus_id", "segment_order"), CheckConstraint("available_seats >= 0"))
@@ -66,6 +98,7 @@ class ScheduledBusSegmentCapacity(Base):
     segment_order: Mapped[int] = mapped_column(Integer)
     available_seats: Mapped[int] = mapped_column(Integer)
 
+
 class AdditionalBus(Base):
     __tablename__ = "additional_buses"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -73,6 +106,7 @@ class AdditionalBus(Base):
     capacity: Mapped[int] = mapped_column(Integer, default=50)
     current_station_id: Mapped[int] = mapped_column(ForeignKey("stations.id"))
     status: Mapped[str] = mapped_column(String(24), default="available", index=True)
+
 
 class Allocation(Base):
     __tablename__ = "allocations"
@@ -88,6 +122,7 @@ class Allocation(Base):
     status: Mapped[str] = mapped_column(String(24), default="pending", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+
 class AllocationRequest(Base):
     __tablename__ = "allocation_requests"
     __table_args__ = (UniqueConstraint("allocation_id", "request_id"), CheckConstraint("allocated_passengers > 0"))
@@ -95,6 +130,7 @@ class AllocationRequest(Base):
     allocation_id: Mapped[int] = mapped_column(ForeignKey("allocations.id", ondelete="CASCADE"), index=True)
     request_id: Mapped[int] = mapped_column(ForeignKey("passenger_requests.id"), index=True)
     allocated_passengers: Mapped[int] = mapped_column(Integer)
+
 
 class AllocationSegment(Base):
     __tablename__ = "allocation_segments"
@@ -106,6 +142,7 @@ class AllocationSegment(Base):
     to_station_id: Mapped[int] = mapped_column(ForeignKey("stations.id"))
     passenger_count: Mapped[int] = mapped_column(Integer)
 
+
 class BusAssignment(Base):
     __tablename__ = "bus_assignments"
 
@@ -114,7 +151,8 @@ class BusAssignment(Base):
             "uq_active_bus_assignment",
             "additional_bus_id",
             unique=True,
-            postgresql_where=text("status = 'assigned'")
+            postgresql_where=text("status = 'assigned'"),
+            sqlite_where=text("status = 'assigned'"),
         ),
     )
 
@@ -130,6 +168,7 @@ class BusAssignment(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
+
 class ServiceHistory(Base):
     __tablename__ = "service_history"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -139,6 +178,7 @@ class ServiceHistory(Base):
     passenger_count: Mapped[int] = mapped_column(Integer, default=0)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
 
 class AuditLog(Base):
     __tablename__ = "audit_logs"
